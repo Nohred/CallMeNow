@@ -74,6 +74,7 @@ export function WeekEditor({ initial, hasTypicalWeek, place }: { initial: WeekGr
       <div className="px-1 sm:px-0">
         <h2 id="week-title" className="text-[1.1875rem] font-bold tracking-[-0.01em] sm:text-[1.375rem]">
           Your typical week
+          <span className="ml-2 align-middle text-[0.75rem] font-semibold tracking-wide text-ink-muted uppercase">repeats every week</span>
         </h2>
         <p className="mt-0.5 max-w-[60ch] text-sm text-ink-muted">
           On your clock, {place}. Tap or drag across hours to paint them; everything you leave white counts as free. Scroll

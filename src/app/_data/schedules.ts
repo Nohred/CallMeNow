@@ -3,6 +3,7 @@ import { DateTime } from "luxon";
 import { cache } from "react";
 import { getMyAvailability } from "@/domain/availability/functions";
 import { listUpcomingCalls } from "@/domain/calls/functions";
+import { listCallRequests } from "@/domain/requests/functions";
 import { runDomainFunction } from "@/domain/run";
 import { expandWeeklyAvailability } from "@/domain/time/expand";
 import type { LocalDate, PersonSchedule } from "@/domain/schemas";
@@ -61,3 +62,11 @@ export const loadUpcomingCalls = cache(async (days: number) => {
   await loadAccount();
   return runDomainFunction(listUpcomingCalls, { days }, await getDomainContext());
 });
+
+/** Recent call requests between the two of us (both directions), once per request. */
+export const loadCallRequests = cache(async () => {
+  await loadAccount();
+  return runDomainFunction(listCallRequests, {}, await getDomainContext());
+});
+
+export type CallRequestView = Awaited<ReturnType<typeof loadCallRequests>>["requests"][number];

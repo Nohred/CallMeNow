@@ -32,6 +32,10 @@ class FakeStore implements AccountStore {
     this.writes.push("createCouple");
     this.account!.couple = { name };
   }
+  async renameCouple(name: string | null) {
+    this.writes.push("renameCouple");
+    this.account!.couple = { ...this.account!.couple, name };
+  }
   async createInvite() {
     this.writes.push("createInvite");
     this.account!.pendingInviteExpiresAt = "2027-01-02T12:00:00.000Z";

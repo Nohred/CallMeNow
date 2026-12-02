@@ -15,11 +15,14 @@ import {
   buildHeatmapWeek,
   formatSlot,
   otherClockHours,
+  windowLabel,
   type HeatmapCell,
   type PersonStatus,
   type StatusInterval,
   type TimeSpan,
 } from "./model";
+
+export type HeatmapClock = "viewer" | "partner";
 
 export interface HeatmapPerson {
   /** "You" for the viewer, the display name for the partner. */
@@ -60,8 +63,10 @@ function headline(cell: HeatmapCell, viewer: HeatmapPerson, partner: HeatmapPers
 
 /**
  * The weekly heatmap: 7 days × 24 hours on one person's clock. Rows are days
- * (sticky labels), columns are hours (the grid scrolls sideways on phones).
- * Hover, focus or tap a cell to see the slot on both clocks.
+ * (sticky labels with their dates), columns are hours (the grid scrolls
+ * sideways on phones). Hover, focus or tap a cell to see the slot on both
+ * clocks. With a start date per clock, the 7 days begin on that person's
+ * today ("rolling" window); with one date, the same dates are used for both.
  */
 export function Heatmap({
   viewer,
@@ -72,23 +77,39 @@ export function Heatmap({
   weeks = 1,
   onBook,
   bannerOnlyNow = false,
+  clock: controlledClock,
+  onClockChange,
 }: {
+  /** Which clock the grid is drawn on; uncontrolled when omitted. */
+  clock?: HeatmapClock;
+  onClockChange?: (clock: HeatmapClock) => void;
   /** How many consecutive weeks can be paged through (This week / Next week). */
   weeks?: number;
-  /** When given, the slot details offer "Book a call" for hours that haven't ended. */
-  onBook?: (start: number) => void;
+  /** When given, the slot details offer "Book a call" (and "Ask …") for hours that haven't ended. */
+  onBook?: (start: number, ask?: boolean) => void;
   bannerOnlyNow?: boolean;
   viewer: HeatmapPerson;
   partner: HeatmapPerson;
   calls?: TimeSpan[];
-  /** First day shown, as a date on either clock (the same calendar dates are used for both). */
-  weekStart: LocalDate;
+  /**
+   * First day shown. One date: used on both clocks (fixed weeks). Per clock:
+   * each person's today, so the window rolls from today on the clock shown.
+   */
+  weekStart: LocalDate | { viewer: LocalDate; partner: LocalDate };
   title?: string;
 }) {
   const titleId = useId();
   const [week, setWeek] = useState(0);
-  const weekStart = useMemo(() => DateTime.fromISO(firstWeek, { zone: "utc" }).plus({ weeks: week }).toISODate()!, [firstWeek, week]);
-  const [clock, setClock] = useState<"viewer" | "partner">("viewer");
+  const [ownClock, setOwnClock] = useState<HeatmapClock>("viewer");
+  const clock = controlledClock ?? ownClock;
+  const setClock = (next: HeatmapClock) => {
+    setOwnClock(next);
+    onClockChange?.(next);
+  };
+  const rolling = typeof firstWeek !== "string";
+  const firstDay = typeof firstWeek === "string" ? firstWeek : firstWeek[clock];
+  const weekStart = useMemo(() => DateTime.fromISO(firstDay, { zone: "utc" }).plus({ weeks: week }).toISODate()!, [firstDay, week]);
+  const label = windowLabel(weekStart, 7);
   const displayZone = clock === "viewer" ? viewer.timeZone : partner.timeZone;
   const otherZone = clock === "viewer" ? partner.timeZone : viewer.timeZone;
 
@@ -101,8 +122,14 @@ export function Heatmap({
     () =>
       clock === "viewer"
         ? days
-        : buildHeatmapWeek({ weekStart, zone: viewer.timeZone, viewer: viewer.intervals, partner: partner.intervals, calls }),
-    [clock, days, weekStart, viewer.timeZone, viewer.intervals, partner.intervals, calls],
+        : buildHeatmapWeek({
+            weekStart: typeof firstWeek === "string" ? weekStart : DateTime.fromISO(firstWeek.viewer, { zone: "utc" }).plus({ weeks: week }).toISODate()!,
+            zone: viewer.timeZone,
+            viewer: viewer.intervals,
+            partner: partner.intervals,
+            calls,
+          }),
+    [clock, days, weekStart, firstWeek, week, viewer.timeZone, viewer.intervals, partner.intervals, calls],
   );
   const other = useMemo(() => otherClockHours(days, displayZone, otherZone), [days, displayZone, otherZone]);
   const hasUnmarked = useMemo(() => days.some((d) => d.cells.some((c) => c.state === "unmarked")), [days]);
@@ -233,6 +260,10 @@ export function Heatmap({
               7 days × 24 hours on {displayPerson.name === "You" ? "your" : `${displayPerson.name}’s`} clock, {inPlace(displayZone)}. Tap
               an hour to see it on both clocks.
             </p>
+            <p className="mt-2 flex flex-wrap items-baseline gap-x-2 tabular-nums" data-testid="window-label">
+              <span className="text-[0.9375rem] font-bold text-primary">{label.month}</span>
+              <span className="text-sm text-ink-muted">{label.range}</span>
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
           {weeks > 1 && (
@@ -248,26 +279,43 @@ export function Heatmap({
                   }}
                   className="inline-flex min-h-9 items-center rounded-[9px] px-3 text-ink-muted transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/40 aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-rest"
                 >
-                  {i === 0 ? "This week" : i === 1 ? "Next week" : `In ${i} weeks`}
+                  {rolling
+                    ? i === 0
+                      ? "Next 7 days"
+                      : i === 1
+                        ? "7 days after"
+                        : `Days ${i * 7 + 1}–${i * 7 + 7}`
+                    : i === 0
+                      ? "This week"
+                      : i === 1
+                        ? "Next week"
+                        : `In ${i} weeks`}
                 </button>
               ))}
             </div>
           )}
-          <div role="group" aria-label="Clock" className="flex rounded-control bg-secondary p-1 text-sm font-semibold">
-            {(["viewer", "partner"] as const).map((key) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={clock === key}
-                onClick={() => {
-                  setClock(key);
-                  setOpen(null);
-                }}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-[9px] px-3 text-ink-muted transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/40 aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-rest"
-              >
-                {key === "viewer" ? "Your time" : `${partner.name}’s time`}
-              </button>
-            ))}
+          <div role="group" aria-label="Show on whose clock" className="flex rounded-control bg-secondary p-1 text-sm font-semibold">
+            {(["viewer", "partner"] as const).map((key) => {
+              const person = key === "viewer" ? viewer : partner;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={clock === key}
+                  onClick={() => {
+                    setClock(key);
+                    setOpen(null);
+                  }}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-[9px] py-1 pr-3 pl-1.5 text-left text-ink-muted transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/40 aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-rest"
+                >
+                  <MascotBadge kind={person.mascot} size={26} />
+                  <span className="leading-tight">
+                    <span className="block">{key === "viewer" ? "My clock" : `${partner.name}’s clock`}</span>
+                    <span className="block text-[0.75rem] font-normal">{placeFor(person.timeZone)}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
           </div>
         </div>
@@ -289,9 +337,9 @@ export function Heatmap({
             aria-label={`${title}, on the clock ${inPlace(displayZone)}`}
             aria-rowcount={days.length + 1}
             aria-colcount={25}
-            className="grid min-w-[796px] gap-y-[3px]"
+            className="grid min-w-[804px] gap-y-[3px]"
           >
-            <div role="row" className="grid grid-cols-[52px_repeat(24,minmax(28px,1fr))] gap-x-[3px] pb-1">
+            <div role="row" className="grid grid-cols-[60px_repeat(24,minmax(28px,1fr))] gap-x-[3px] pb-1">
               <div role="columnheader" className="sticky left-0 z-10 flex flex-col justify-end bg-surface pr-1 text-[0.6875rem] leading-tight text-ink-muted">
                 <span className="flex items-center gap-1 font-semibold text-ink">
                   <MascotBadge kind={displayPerson.mascot} size={16} className="ring-0" />
@@ -327,7 +375,7 @@ export function Heatmap({
                   role="row"
                   aria-current={isToday ? "date" : undefined}
                   className={cn(
-                    "grid grid-cols-[52px_repeat(24,minmax(28px,1fr))] gap-x-[3px] rounded-control",
+                    "grid grid-cols-[60px_repeat(24,minmax(28px,1fr))] gap-x-[3px] rounded-control",
                     isToday && "bg-both-50 ring-1 ring-both-100",
                   )}
                 >
@@ -340,9 +388,16 @@ export function Heatmap({
                     )}
                   >
                     <span className={cn("text-[0.8125rem]", isToday ? "font-extrabold text-both-700" : "font-semibold")}>
-                      {dt.toFormat("ccc")}
+                      {isToday ? "Today" : dt.toFormat("ccc")}
                     </span>
-                    <span className="text-[0.6875rem] text-ink-muted tabular-nums">{isToday ? "Today" : dt.toFormat("d LLL")}</span>
+                    <span
+                      className={cn(
+                        "text-[0.6875rem] tabular-nums",
+                        dt.day === 1 && d > 0 ? "font-bold text-primary" : isToday ? "font-semibold text-both-700" : "text-ink-muted",
+                      )}
+                    >
+                      {dt.toFormat("d LLL")}
+                    </span>
                   </div>
                   {day.cells.map((cell) => {
                     const kind = kindOf(cell);
@@ -433,7 +488,7 @@ export function Heatmap({
               cell={openCell}
               viewer={viewer}
               partner={partner}
-              onBook={onBook && now !== null && openCell.end > now && openCell.state !== "skipped" ? () => onBook(Math.max(openCell.start, roundUp(now))) : undefined}
+              onBook={onBook && now !== null && openCell.end > now && openCell.state !== "skipped" ? (ask) => onBook(Math.max(openCell.start, roundUp(now)), ask) : undefined}
             />
           </div>
         )}
@@ -457,7 +512,7 @@ function SlotDetails({
   cell: HeatmapCell;
   viewer: HeatmapPerson;
   partner: HeatmapPerson;
-  onBook?: () => void;
+  onBook?: (ask: boolean) => void;
 }) {
   const kind = kindOf(cell);
   return (
@@ -488,13 +543,22 @@ function SlotDetails({
       )}
       {cell.repeated && <p className="mt-2 text-[0.8125rem] text-ink-muted">Clocks go back tonight, so this hour happens twice.</p>}
       {onBook && (
-        <button
-          type="button"
-          onClick={onBook}
-          className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-control bg-primary text-[0.9375rem] font-semibold text-primary-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
-        >
-          {cell.state === "booked" ? "Book another call" : "Book a call"}
-        </button>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => onBook(false)}
+            className="inline-flex h-11 items-center justify-center rounded-control bg-primary px-2 text-[0.9375rem] font-semibold text-primary-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+          >
+            {cell.state === "booked" ? "Book another" : "Book a call"}
+          </button>
+          <button
+            type="button"
+            onClick={() => onBook(true)}
+            className="inline-flex h-11 items-center justify-center rounded-control bg-secondary px-2 text-[0.9375rem] font-semibold text-ink outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+          >
+            Ask {partner.name}
+          </button>
+        </div>
       )}
     </div>
   );

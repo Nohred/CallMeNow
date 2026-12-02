@@ -37,8 +37,8 @@ test("tapping an hour shows it on both clocks; Esc closes it", async ({ page }) 
   const tip = winter(page).getByRole("tooltip");
   await expect(tip).toBeVisible();
   await expect(tip).toContainText("Both free");
-  await expect(tip).toContainText("Tue 08:00–09:00");
-  await expect(tip).toContainText("Tue 15:00–16:00");
+  await expect(tip).toContainText(/Tue \d+ \w+, 08:00–09:00/);
+  await expect(tip).toContainText(/Tue \d+ \w+, 15:00–16:00/);
   await expect(tip).toContainText("Ben in the Netherlands");
   await expect(tip).toBeInViewport();
   await page.screenshot({ path: `e2e/screenshots/preview-tooltip-${page.viewportSize()!.width}.png` });
@@ -60,6 +60,7 @@ test("arrow keys move between hours", async ({ page }) => {
 test("day labels stay put while the hours scroll sideways", async ({ page }) => {
   const scroller = winter(page).getByRole("grid").locator("..");
   const label = winter(page).getByRole("rowheader").first();
+  await label.scrollIntoViewIfNeeded();
   const before = (await label.boundingBox())!.x;
   await scroller.evaluate((el) => (el.scrollLeft = el.scrollWidth));
   await page.waitForTimeout(100);
@@ -68,8 +69,8 @@ test("day labels stay put while the hours scroll sideways", async ({ page }) => 
 });
 
 test("the switch draws the week on the partner's clock", async ({ page }) => {
-  await winter(page).getByRole("button", { name: "Ben’s time" }).click();
-  await expect(winter(page).getByRole("button", { name: "Ben’s time" })).toHaveAttribute("aria-pressed", "true");
+  await winter(page).getByRole("button", { name: "Ben’s clock" }).click();
+  await expect(winter(page).getByRole("button", { name: "Ben’s clock" })).toHaveAttribute("aria-pressed", "true");
   // Monday 14:00 in the Netherlands is Monday 07:00 in Mexico.
   await expect(cell(page, "preview-winter", 0, 14)).toHaveAttribute("data-state", "best");
 });

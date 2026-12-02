@@ -35,6 +35,25 @@ export async function mailCount(email: string): Promise<number> {
   return ((await res.json()) as { messages: unknown[] }).messages.length;
 }
 
+/** Waits for an email to `email` whose subject contains `subject`; returns its subject and text. */
+export async function findMail(email: string, subject: string): Promise<{ Subject: string; Text: string; HTML: string }> {
+  let found: { Subject: string; Text: string; HTML: string } | undefined;
+  await expect
+    .poll(
+      async () => {
+        const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`);
+        const { messages } = (await res.json()) as { messages: Array<{ ID: string; Subject: string }> };
+        const hit = messages.find((m) => m.Subject.includes(subject));
+        if (!hit) return false;
+        found = (await (await fetch(`${MAILPIT}/api/v1/message/${hit.ID}`)).json()) as typeof found;
+        return true;
+      },
+      { message: `email "${subject}" to ${email}`, timeout: 15_000 },
+    )
+    .toBe(true);
+  return found!;
+}
+
 /** Waits for the newest sign-in email to `email` and returns its 6-digit code. */
 async function readCode(email: string): Promise<string> {
   let code: string | undefined;
@@ -60,9 +79,11 @@ export async function signIn(page: Page, email: string) {
   await page.goto("/sign-in");
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Send me a code" }).click();
-  await expect(page.getByText("we sent it a 6-digit code")).toBeVisible();
+  // Generous timeouts: several two-person specs sign in at once against one server.
+  await expect(page.getByText("we sent it a 6-digit code")).toBeVisible({ timeout: 20_000 });
   await page.getByLabel("Code").fill(await readCode(email));
   await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).not.toHaveURL(/\/sign-in$/, { timeout: 20_000 });
 }
 
 export async function expectNoHorizontalScroll(page: Page) {
@@ -157,12 +178,12 @@ export async function setupCouple(
     contexts.push(context);
     const page = await context.newPage();
     await signIn(page, emails[i]!);
-    await expect(page).toHaveURL(/\/welcome$/);
+    await expect(page).toHaveURL(/\/welcome$/, { timeout: 20_000 });
     signedIn.push({ email: emails[i]!, name: who.name, timeZone: who.timeZone, page, id: await userId(emails[i]!) });
   }
   const ids = signedIn.map((p) => `'${p.id}'`).join(", ");
   sql(`
-    with c as (insert into public.couples (name) values ('${spec}') returning id)
+    with c as (insert into public.couples default values returning id)
     update public.profiles set couple_id = (select id from c) where id in (${ids});
     ${signedIn.map((p) => `update public.profiles set display_name = '${p.name}', timezone = '${p.timeZone}' where id = '${p.id}';`).join("\n")}
   `);

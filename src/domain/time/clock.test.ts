@@ -1,6 +1,7 @@
 import { DateTime } from "luxon";
 import { describe, expect, it } from "vitest";
 import { describeTimeDifference, minutesAhead, readClock } from "./clock";
+import { nextClockChange } from "./clock-changes";
 
 const MX = "America/Mexico_City";
 const NL = "Europe/Amsterdam";
@@ -41,5 +42,24 @@ describe("describeTimeDifference", () => {
     expect(describeTimeDifference(330)).toBe("5 hours 30 minutes ahead of you");
     expect(describeTimeDifference(-30)).toBe("30 minutes behind you");
     expect(describeTimeDifference(0)).toBe("on the same time as you");
+  });
+});
+
+describe("nextClockChange", () => {
+  const MXC = "America/Mexico_City";
+  const AMS = "Europe/Amsterdam";
+
+  it("finds Amsterdam's spring change and the gap growing from 7 to 8 hours", () => {
+    const change = nextClockChange(MXC, AMS, Date.parse("2027-01-15T00:00:00Z"));
+    expect(change).toMatchObject({ zone: AMS, at: Date.parse("2027-03-28T01:00:00Z"), gapBefore: 420, gapAfter: 480 });
+  });
+
+  it("and the autumn change back to 7 hours", () => {
+    const change = nextClockChange(MXC, AMS, Date.parse("2027-04-01T00:00:00Z"));
+    expect(change).toMatchObject({ zone: AMS, at: Date.parse("2027-10-31T01:00:00Z"), gapBefore: 480, gapAfter: 420 });
+  });
+
+  it("is null when neither zone changes clocks (Mexico City has no DST)", () => {
+    expect(nextClockChange(MXC, "Asia/Tokyo", Date.parse("2027-01-15T00:00:00Z"))).toBeNull();
   });
 });

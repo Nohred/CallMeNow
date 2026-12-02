@@ -13,6 +13,7 @@ export {
   DisplayNameSchema,
   getMyAccount,
   joinCouple,
+  renameCouple,
   PairingStateSchema,
   startCouple,
   updateMyProfile,
@@ -30,3 +31,5 @@ export type { AvailabilityStore } from "./availability/store";
 export { getCalendarFeed, regenerateCalendarFeed } from "./calls/calendar";
 export { cancelCall, listUpcomingCalls, rescheduleCall, scheduleCall } from "./calls/functions";
 export type { CalendarStore, CallRecord, CallStore } from "./calls/store";
+export { cancelCallRequest, listCallRequests, requestCall, respondToCallRequest } from "./requests/functions";
+export type { CallRequestRecord, CallRequestStore, Mailer, MailMessage } from "./requests/store";

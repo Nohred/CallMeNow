@@ -55,7 +55,7 @@ test("two people sign in, pair up with a one-time code, and can delete their acc
 
   // ── Ana: sign in, set up, start a couple ──
   await signIn(ana, ANA);
-  await expect(ana).toHaveURL(/\/welcome$/);
+  await expect(ana).toHaveURL(/\/welcome$/, { timeout: 20_000 });
   await expect(ana.getByRole("heading", { name: "Set up CallMeNow" })).toBeVisible();
   // First visit: the picker suggests the device zone.
   await expect(ana.getByLabel("Your time zone")).toHaveValue("America/Mexico_City");
@@ -72,7 +72,7 @@ test("two people sign in, pair up with a one-time code, and can delete their acc
 
   // ── Ben: sign in, set up, try a wrong code, then join ──
   await signIn(ben, BEN);
-  await expect(ben).toHaveURL(/\/welcome$/);
+  await expect(ben).toHaveURL(/\/welcome$/, { timeout: 20_000 });
   await ben.getByLabel("Your name").fill("Ben");
   await ben.getByLabel("Your time zone").selectOption("Europe/Amsterdam");
   await ben.getByRole("button", { name: "Continue" }).click();
@@ -90,7 +90,7 @@ test("two people sign in, pair up with a one-time code, and can delete their acc
   await ben.getByLabel("Invite code").fill(code.toLowerCase().replace(/-/g, " "));
   await ben.getByRole("button", { name: "Join" }).click();
   await expect(ben).toHaveURL(/\/home$/);
-  await expect(ben.getByRole("heading", { name: "You and Ana" })).toBeVisible();
+  await expect(ben.getByRole("heading", { name: "Ben & Ana" })).toBeVisible();
   // Never a hand-written offset: 7 h in winter, 8 h in summer.
   await expect(ben.getByTestId("time-difference")).toHaveText(/^Ana is (7|8) hours behind you\.$/);
   await expect(ben.getByRole("heading", { name: "Your week is still a blank page" })).toBeVisible();
@@ -99,7 +99,7 @@ test("two people sign in, pair up with a one-time code, and can delete their acc
 
   // ── Ana's waiting page notices on its own ──
   await expect(ana).toHaveURL(/\/home$/, { timeout: 20_000 });
-  await expect(ana.getByRole("heading", { name: "You and Ben" })).toBeVisible();
+  await expect(ana.getByRole("heading", { name: "Ana & Ben" })).toBeVisible();
   await expect(ana.getByTestId("time-difference")).toHaveText(/^Ben is (7|8) hours ahead of you\.$/);
 
   // ── Settings show the partner ──

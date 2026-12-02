@@ -6,6 +6,10 @@ const baseURL = `http://127.0.0.1:${PORT}`;
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  // Two-person specs open two browsers each against one local server: cap the parallelism.
+  workers: process.env.CI ? 2 : 4,
+  // Server actions on a busy local machine can take a few seconds.
+  expect: { timeout: 10_000 },
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
@@ -39,6 +43,7 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
     // Serves /design-preview (sample heatmap weeks) in the test build.
-    env: { CALLMENOW_DESIGN_PREVIEW: "1" },
+    // Call-request emails go to the local Mailpit.
+    env: { CALLMENOW_DESIGN_PREVIEW: "1", MAILPIT_URL: "http://127.0.0.1:54324" },
   },
 });

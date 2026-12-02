@@ -13,6 +13,9 @@ export const DOMAIN_ERROR_CODES = [
   "not_paired",
   "call_not_found",
   "in_the_past",
+  "request_not_found",
+  "request_closed",
+  "too_many_requests",
   "invalid_input",
   "unexpected",
 ] as const;
@@ -29,6 +32,9 @@ const DEFAULT_MESSAGES: Record<DomainErrorCode, string> = {
   not_paired: "Pair up with your partner first.",
   call_not_found: "That call doesn’t exist any more. It may have been cancelled.",
   in_the_past: "That time has already passed. Pick a time in the future.",
+  request_not_found: "That request doesn’t exist any more. It may have been withdrawn.",
+  request_closed: "That request has already been answered or its time has passed.",
+  too_many_requests: "You’ve asked for a lot of calls already. Wait for an answer first.",
   invalid_input: "Some of the information is not valid.",
   unexpected: "Something went wrong. Please try again.",
 };

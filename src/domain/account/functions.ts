@@ -59,6 +59,7 @@ export const getMyAccount = defineReadFunction({
     partner: PersonSchema.nullable().describe("The partner, or null if nobody has joined yet."),
     pairing: PairingStateSchema,
     coupleName: z.string().nullable().describe("Optional name of the couple."),
+    coupleSince: UtcInstantSchema.nullable().describe("When the couple was started (UTC), or null without a couple."),
     pendingInviteExpiresAt: UtcInstantSchema.nullable().describe(
       "When the current unused invite code expires (UTC), or null if there is none.",
     ),
@@ -77,6 +78,7 @@ export const getMyAccount = defineReadFunction({
       partner: account.partner,
       pairing,
       coupleName: account.couple?.name ?? null,
+      coupleSince: account.couple?.createdAt ?? null,
       pendingInviteExpiresAt:
         account.couple && account.pendingInviteExpiresAt ? account.pendingInviteExpiresAt : null,
       summary,
@@ -273,5 +275,40 @@ export const deleteMyAccount = defineWriteFunction({
       applied: !dryRun,
       summary: `${dryRun ? "Would permanently delete" : "Deleted"} your account, profile, typical week, exceptions and the calls you booked.${keeps}`,
     };
+  },
+});
+
+// ─── renameCouple ────────────────────────────────────────────────────────────
+
+export const renameCouple = defineWriteFunction({
+  name: "renameCouple",
+  description: "Gives the couple a name shown at the top of Home (e.g. \"Ana & Ben\"), or clears it.",
+  input: z.object({
+    name: z
+      .string()
+      .trim()
+      .max(80, "Use 80 characters or fewer.")
+      .refine((n) => !/[\u0000-\u001f\u007f]/.test(n), "Use letters, numbers and punctuation only.")
+      .describe("New couple name; an empty string clears it."),
+  }),
+  output: z.object({
+    coupleName: z.string().nullable().describe("The couple's name afterwards, or null when cleared."),
+  }),
+  async handler({ name, dryRun }, ctx) {
+    const store = requireAccounts(ctx);
+    const account = await loadAccount(store);
+    if (!account.couple) throw new DomainError("no_couple");
+    const next = name ? name : null;
+    const before = account.couple.name;
+    if (next === before) {
+      return { coupleName: before, applied: false, summary: "Nothing changes: that is already your couple’s name." };
+    }
+    if (!dryRun) {
+      await store.renameCouple(next);
+      await store.logChange("renameCouple", { name: next }, ctx.source);
+    }
+    const verb = dryRun ? "Would" : "";
+    const text = next ? `${dryRun ? "Would call" : "Called"} your couple “${next}”` : `${verb ? "Would remove" : "Removed"} your couple’s name`;
+    return { coupleName: next, applied: !dryRun, summary: `${text}.` };
   },
 });

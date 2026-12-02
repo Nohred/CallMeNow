@@ -175,12 +175,36 @@ export function buildHeatmapWeek({ weekStart, zone, viewer, partner, calls = [],
 
 // ─── Formatting helpers ──────────────────────────────────────────────────────
 
-/** "Tue 15:00–16:00" on the clock of `zone`. Ends at local midnight print as "24:00". */
+/** "Tue 2 Feb, 15:00–16:00" on the clock of `zone`. Ends at local midnight print as "24:00". */
 export function formatSlot(span: TimeSpan, zone: string): string {
   const start = DateTime.fromMillis(span.start, { zone });
   const end = DateTime.fromMillis(span.end, { zone });
   const endText = end.hour === 0 && end.minute === 0 && span.end > span.start ? "24:00" : end.toFormat("HH:mm");
-  return `${start.toFormat("ccc HH:mm")}–${endText}`;
+  return `${start.toFormat("ccc d LLL, HH:mm")}–${endText}`;
+}
+
+/** Today's date on the clock of `zone`. */
+export function todayOn(zone: string, instant: number): LocalDate {
+  return DateTime.fromMillis(instant, { zone }).toISODate()!;
+}
+
+/**
+ * Headline for a run of `days` dates from `start`: the month ("December 2026",
+ * or "Dec 2026 – Jan 2027" across months) and the range ("Wed 2 – Tue 8 Dec").
+ */
+export function windowLabel(start: LocalDate, days: number): { month: string; range: string } {
+  const a = DateTime.fromISO(start, { zone: "utc" });
+  const b = a.plus({ days: days - 1 });
+  const sameMonth = a.month === b.month && a.year === b.year;
+  const month = sameMonth
+    ? a.toFormat("LLLL yyyy")
+    : a.year === b.year
+      ? `${a.toFormat("LLL")} – ${b.toFormat("LLL yyyy")}`
+      : `${a.toFormat("LLL yyyy")} – ${b.toFormat("LLL yyyy")}`;
+  const range = sameMonth
+    ? `${a.toFormat("ccc d")} – ${b.toFormat("ccc d LLL")}`
+    : `${a.toFormat("ccc d LLL")} – ${b.toFormat("ccc d LLL")}`;
+  return { month, range };
 }
 
 /** Local hour (0–23) at `instant` on the clock of `zone`. */

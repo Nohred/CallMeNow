@@ -6,6 +6,7 @@ import {
   createInviteCode,
   deleteMyAccount,
   joinCouple,
+  renameCouple,
   startCouple,
   updateMyProfile,
 } from "@/domain/account/functions";
@@ -102,4 +103,14 @@ export async function confirmAccountDeletion(_prev: FormState, formData: FormDat
   const supabase = await createClient();
   await supabase.auth.signOut({ scope: "local" });
   redirect("/");
+}
+
+export async function saveCoupleName(_prev: FormState, formData: FormData): Promise<FormState> {
+  try {
+    const result = await runDomainFunction(renameCouple, { name: text(formData, "coupleName") ?? "" }, await getDomainContext());
+    if (result.applied) refresh();
+    return { status: "success", message: result.summary };
+  } catch (error) {
+    return errorState(error);
+  }
 }

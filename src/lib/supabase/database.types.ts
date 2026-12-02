@@ -65,6 +65,32 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"call_requests": {
+                  Row: {
+                    "call_id": string | null,"couple_id": string,"created_at": string,"duration_min": number,"id": string,"note": string | null,"recurrence": Database["public"]['Enums']["call_recurrence"],"requested_by": string,"responded_at": string | null,"starts_at": string,"status": Database["public"]['Enums']["call_request_status"],"time_zone": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "call_id"?: string | null,"couple_id": string,"created_at"?: string,"duration_min": number,"id"?: string,"note"?: string | null,"recurrence"?: Database["public"]['Enums']["call_recurrence"],"requested_by": string,"responded_at"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["call_request_status"],"time_zone": string
+                  }
+                  Update: {
+                    "call_id"?: string | null,"couple_id"?: string,"created_at"?: string,"duration_min"?: number,"id"?: string,"note"?: string | null,"recurrence"?: Database["public"]['Enums']["call_recurrence"],"requested_by"?: string,"responded_at"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["call_request_status"],"time_zone"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "call_requests_call_id_fkey"
+      columns: ["call_id"]
+isOneToOne: false
+      referencedRelation: "calls"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "call_requests_couple_id_fkey"
+      columns: ["couple_id"]
+isOneToOne: false
+      referencedRelation: "couples"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"calls": {
                   Row: {
                     "couple_id": string,"created_at": string,"created_by": string,"duration_min": number,"id": string,"recurrence": Database["public"]['Enums']["call_recurrence"],"starts_at": string,"status": Database["public"]['Enums']["call_status"],"time_zone": string,"updated_at": string
@@ -164,6 +190,9 @@ isOneToOne: false
               "created_at": string,"duration_min": number,"id": string,"owner_name": string,"partner_name": string,"recurrence": Database["public"]['Enums']["call_recurrence"],"starts_at": string,"status": Database["public"]['Enums']["call_status"],"time_zone": string,"updated_at": string
             }[]
                            },
+"cancel_call_request":
+{ Args: { "change_input": Json,"change_source": Database["public"]['Enums']["change_source"],"request_id": string }; Returns: undefined
+                           },
 "clear_availability":
 { Args: { "change_input": Json,"change_source": Database["public"]['Enums']["change_source"],"from_date": string,"scope": string,"to_date": string }; Returns: number
                            },
@@ -192,6 +221,16 @@ isOneToOne: false
                            },
 "replace_weekly_rules":
 { Args: { "change_input": Json,"change_source": Database["public"]['Enums']["change_source"],"rules": Json }; Returns: number
+                           },
+"request_call":
+{ Args: { "change_input": Json,"change_source": Database["public"]['Enums']["change_source"],"duration_min": number,"note": string,"recurrence": Database["public"]['Enums']["call_recurrence"],"starts_at": string,"time_zone": string }; Returns: {
+              "recipient_email": string,"recipient_name": string,"request_id": string,"requester_name": string
+            }[]
+                           },
+"respond_call_request":
+{ Args: { "change_input": Json,"change_source": Database["public"]['Enums']["change_source"],"request_id": string,"response": string }; Returns: {
+              "call_id": string,"recipient_email": string,"recipient_name": string,"responder_name": string,"status": Database["public"]['Enums']["call_request_status"]
+            }[]
                            },
 "schedule_call":
 { Args: { "change_input": Json,"change_source": Database["public"]['Enums']["change_source"],"duration_min": number,"recurrence": Database["public"]['Enums']["call_recurrence"],"starts_at": string,"time_zone": string }; Returns: {
@@ -233,7 +272,7 @@ isOneToOne: false
       } }
           }
           Enums: {
-            "availability_status": "busy"|"sleep"|"free","call_recurrence": "none"|"weekly","call_status": "scheduled"|"cancelled","change_source": "ui"|"assistant"
+            "availability_status": "busy"|"sleep"|"free","call_recurrence": "none"|"weekly","call_request_status": "pending"|"accepted"|"declined"|"cancelled","call_status": "scheduled"|"cancelled","change_source": "ui"|"assistant"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -353,7 +392,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "availability_status": ["busy", "sleep", "free"],"call_recurrence": ["none", "weekly"],"call_status": ["scheduled", "cancelled"],"change_source": ["ui", "assistant"]
+            "availability_status": ["busy", "sleep", "free"],"call_recurrence": ["none", "weekly"],"call_request_status": ["pending", "accepted", "declined", "cancelled"],"call_status": ["scheduled", "cancelled"],"change_source": ["ui", "assistant"]
           }
         }
 } as const

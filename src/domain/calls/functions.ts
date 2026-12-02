@@ -29,20 +29,20 @@ import type { CallRecord } from "./store";
 
 const DAY = 86_400_000;
 
-const DurationSchema = z
+export const DurationSchema = z
   .literal([15, 30, 45, 60])
   .describe("Length of the call in minutes: 15, 30, 45 or 60.");
 
-const RepeatSchema = z
+export const RepeatSchema = z
   .enum(["none", "weekly"])
   .describe("\"none\" for a one-time call, \"weekly\" to repeat every week at the same local time.");
 
-const ClockSchema = z
+export const ClockSchema = z
   .enum(["mine", "partner"])
   .default("mine")
   .describe("Whose clock `date` and `time` are on: \"mine\" (default) or \"partner\".");
 
-const WarningSchema = z
+export const WarningSchema = z
   .enum(["outside_shared_free_time"])
   .describe("\"outside_shared_free_time\": at least one of you is not free for the whole call (it is still booked).");
 
@@ -72,12 +72,12 @@ const OccurrenceSchema = z
   })
   .describe("One occurrence of a call.");
 
-interface People {
+export interface People {
   me: AccountRecord["me"];
   partner: NonNullable<AccountRecord["partner"]>;
 }
 
-async function loadPeople(ctx: DomainContext): Promise<People> {
+export async function loadPeople(ctx: DomainContext): Promise<People> {
   const account = await requireAccounts(ctx).getAccount();
   if (!account) throw new DomainError("no_profile");
   if (!account.partner) throw new DomainError("not_paired");
@@ -99,7 +99,7 @@ function toSchedule(person: StoredPerson): PersonSchedule {
 }
 
 /** True when every occurrence in the next two weeks (at least the first) lies inside shared free time. */
-async function insideSharedFreeTime(ctx: DomainContext, timing: CallTiming): Promise<boolean> {
+export async function insideSharedFreeTime(ctx: DomainContext, timing: CallTiming): Promise<boolean> {
   const first = Date.parse(timing.startsAt);
   const window: Interval = { start: first, end: Math.max(first + timing.durationMin * 60_000, first + 14 * DAY) };
   const occurrences = callOccurrences(timing, window).filter((o, i) => i === 0 || o.start < ctx.now().toMillis() + 14 * DAY);
@@ -110,7 +110,7 @@ async function insideSharedFreeTime(ctx: DomainContext, timing: CallTiming): Pro
   return occurrences.every((o) => free.some((f) => f.start <= o.start && o.end <= f.end));
 }
 
-function describeCall(timing: CallTiming, people: People): string {
+export function describeCall(timing: CallTiming, people: People): string {
   const start = Date.parse(timing.startsAt);
   const mine = DateTime.fromMillis(start, { zone: people.me.timeZone });
   const theirs = DateTime.fromMillis(start, { zone: people.partner.timeZone });
@@ -133,7 +133,7 @@ function describeCall(timing: CallTiming, people: People): string {
   return text;
 }
 
-function toCallOutput(record: Pick<CallRecord, "startsAt" | "durationMin" | "recurrence" | "timeZone"> & { id: string | null; bookedByMe: boolean }, people: People, now: number) {
+export function toCallOutput(record: Pick<CallRecord, "startsAt" | "durationMin" | "recurrence" | "timeZone"> & { id: string | null; bookedByMe: boolean }, people: People, now: number) {
   const next = callOccurrences(record, { start: now, end: now + 400 * DAY })[0];
   const first = next ?? { start: Date.parse(record.startsAt), end: Date.parse(record.startsAt) + record.durationMin * 60_000 };
   return {
@@ -148,7 +148,7 @@ function toCallOutput(record: Pick<CallRecord, "startsAt" | "durationMin" | "rec
   };
 }
 
-const whenInput = {
+export const whenInput = {
   date: LocalDateSchema.describe("Local date of the (first) call, on the clock given by `clock`."),
   time: LocalTimeSchema.refine((t) => t !== "24:00", "Use 00:00 of the next day.").describe(
     "Local start time \"HH:mm\", on the clock given by `clock`.",
@@ -156,12 +156,12 @@ const whenInput = {
   clock: ClockSchema,
 };
 
-function startFrom(input: { date: string; time: string; clock: "mine" | "partner" }, people: People): string {
+export function startFrom(input: { date: string; time: string; clock: "mine" | "partner" }, people: People): string {
   const zone = input.clock === "mine" ? people.me.timeZone : people.partner.timeZone;
   return toUtcIso(localToInstant(input.date, localTimeToMinutes(input.time), zone));
 }
 
-const WARNING_TEXT = " Heads-up: that’s outside the time you’re both free.";
+export const WARNING_TEXT = " Heads-up: that’s outside the time you’re both free.";
 
 // ─── scheduleCall ────────────────────────────────────────────────────────────
 

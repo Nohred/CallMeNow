@@ -14,7 +14,7 @@ subscription feed, and an installable PWA. Next: use it for two weeks, then v2 (
 
 | Route | What it does |
 | --- | --- |
-| `/home` | Both partners' next two weeks on either clock, "Next shared time", book from a cell or a slot |
+| `/home` | The next 7 + 7 days from today on either clock, "Next shared time", book or ask for a call, requests, at-a-glance facts |
 | `/week` | Paint your typical week (tap/drag/keyboard), date exceptions, your partner's week on your clock |
 | `/calls` | Upcoming calls on both clocks: add to calendar (.ics), change, cancel, book |
 | `/settings` | Profile and time zone, partner, calendar subscription link, sign out, delete account |
@@ -75,6 +75,8 @@ e2e/               Playwright tests.
    - `NEXT_PUBLIC_SUPABASE_URL`: Supabase → Project Settings → API
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: the `sb_publishable_…` key
    - `CRON_SECRET`: output of `openssl rand -hex 32`
+   - `RESEND_API_KEY`: a send-only Resend key for the mail.nohred.com domain (call-request emails);
+     server-side only, never `NEXT_PUBLIC_`
 3. Every push to `main` deploys. Apply new migrations to the hosted project **before** pushing
    code that needs them (`pnpm exec supabase db push`), otherwise the new pages fail.
 4. `vercel.json` schedules `/api/cron/keepalive` once a day so the free Supabase project is

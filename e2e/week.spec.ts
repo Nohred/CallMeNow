@@ -95,8 +95,8 @@ test("paint, preview, save; the partner sees it on their clock; exceptions", asy
   await expect(partner).toBeVisible();
   const busyHours = await partner.locator('[data-status="busy"]').count();
   expect(busyHours).toBeGreaterThanOrEqual(5 * 9 - 9); // all of Mon–Fri 09–18 that falls in this week
-  await expect(partner.getByRole("cell", { name: /^Monday 1[67]:00: busy/ }).first()).toBeVisible();
-  await expect(partner.getByRole("cell", { name: /^Monday 08:00: free/ })).toBeVisible();
+  await expect(partner.getByRole("cell", { name: /^Monday \d+ \w+ 1[67]:00: busy/ }).first()).toBeVisible();
+  await expect(partner.getByRole("cell", { name: /^Monday \d+ \w+ 08:00: free/ })).toBeVisible();
   await expectNoHorizontalScroll(b.page);
 
   // An exception: tomorrow, all busy except nothing else; then back to normal.

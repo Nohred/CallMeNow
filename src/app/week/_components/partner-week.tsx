@@ -3,7 +3,7 @@
 import { cn } from "cn";
 import { DateTime } from "luxon";
 import { useState } from "react";
-import type { PersonDay } from "@/app/_components/heatmap/model";
+import { windowLabel, type PersonDay } from "@/app/_components/heatmap/model";
 import { surfaceClass } from "@/app/_components/styles";
 import { StatusGlyph, statusCell } from "./painter";
 
@@ -12,11 +12,12 @@ const WORDS = { free: "free", busy: "busy", sleep: "asleep", unmarked: "not mark
 
 /**
  * The partner's week (typical week + exceptions), read-only, on the viewer's
- * clock. Two weeks, one at a time.
+ * clock. 14 days from today, 7 at a time, with their dates.
  */
 export function PartnerWeek({ name, place, days, today }: { name: string; place: string; days: PersonDay[]; today: string }) {
   const [week, setWeek] = useState(0);
   const shown = days.slice(week * 7, week * 7 + 7);
+  const label = windowLabel(shown[0]!.date, shown.length);
   const template = { gridTemplateColumns: `2.75rem repeat(${shown.length}, minmax(0, 1fr))` };
   return (
     <section aria-labelledby="partner-week" className={cn(surfaceClass, "-mx-2 px-3 py-5 shadow-rest sm:mx-0 sm:p-7")}>
@@ -26,9 +27,13 @@ export function PartnerWeek({ name, place, days, today }: { name: string; place:
             {name}’s week, on your clock
           </h2>
           <p className="mt-0.5 text-sm text-ink-muted">Converted to your time, {place}. Read-only.</p>
+          <p className="mt-2 flex flex-wrap items-baseline gap-x-2 tabular-nums" data-testid="window-label">
+            <span className="text-[0.9375rem] font-bold text-primary">{label.month}</span>
+            <span className="text-sm text-ink-muted">{label.range}</span>
+          </p>
         </div>
         <div role="group" aria-label="Week" className="flex rounded-control bg-secondary p-1 text-sm font-semibold">
-          {["This week", "Next week"].map((label, i) => (
+          {["Next 7 days", "7 days after"].map((label, i) => (
             <button
               key={label}
               type="button"
@@ -56,8 +61,15 @@ export function PartnerWeek({ name, place, days, today }: { name: string; place:
                   role="columnheader"
                   className={cn("flex flex-col items-center rounded-[8px] py-1 leading-tight", isToday && "bg-both-50 text-both-700")}
                 >
-                  <span className="text-[0.8125rem] font-bold">{dt.toFormat("ccc")}</span>
-                  <span className="text-[0.6875rem] font-normal text-ink-muted tabular-nums">{isToday ? "Today" : dt.toFormat("d LLL")}</span>
+                  <span className="text-[0.8125rem] font-bold">{isToday ? "Today" : dt.toFormat("ccc")}</span>
+                  <span
+                    className={cn(
+                      "text-[0.6875rem] tabular-nums",
+                      isToday ? "font-semibold" : dt.day === 1 ? "font-bold text-primary" : "font-normal text-ink-muted",
+                    )}
+                  >
+                    {dt.toFormat("d LLL")}
+                  </span>
                 </div>
               );
             })}
@@ -79,7 +91,7 @@ export function PartnerWeek({ name, place, days, today }: { name: string; place:
                     className={statusCell(cell.status, "grid h-6 place-items-center")}
                   >
                     <span className="sr-only">
-                      {DateTime.fromISO(day.date).toFormat("cccc")} {pad(h)}:00: {WORDS[cell.status]}
+                      {DateTime.fromISO(day.date).toFormat("cccc d LLLL")} {pad(h)}:00: {WORDS[cell.status]}
                       {cell.repeated ? ", this hour happens twice" : ""}
                     </span>
                     <StatusGlyph status={cell.status} />

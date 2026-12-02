@@ -32,7 +32,7 @@ export class SupabaseAccountStore implements AccountStore {
     let pendingInviteExpiresAt: string | null = null;
     if (mine.couple_id) {
       const [coupleResult, inviteResult] = await Promise.all([
-        this.supabase.from("couples").select("name").eq("id", mine.couple_id).maybeSingle(),
+        this.supabase.from("couples").select("name, created_at").eq("id", mine.couple_id).maybeSingle(),
         this.supabase
           .from("invites")
           .select("expires_at")
@@ -45,7 +45,10 @@ export class SupabaseAccountStore implements AccountStore {
       ]);
       if (coupleResult.error) throw toDomainError(coupleResult.error);
       if (inviteResult.error) throw toDomainError(inviteResult.error);
-      couple = { name: coupleResult.data?.name ?? null };
+      couple = {
+        name: coupleResult.data?.name ?? null,
+        ...(coupleResult.data?.created_at && { createdAt: new Date(coupleResult.data.created_at).toISOString() }),
+      };
       pendingInviteExpiresAt = inviteResult.data ? new Date(inviteResult.data.expires_at).toISOString() : null;
     }
 
@@ -70,6 +73,14 @@ export class SupabaseAccountStore implements AccountStore {
 
   async createCouple(name: string | null): Promise<void> {
     const { error } = await this.supabase.rpc("create_couple", name ? { couple_name: name } : {});
+    if (error) throw toDomainError(error);
+  }
+
+  async renameCouple(name: string | null): Promise<void> {
+    const { data: me, error: meError } = await this.supabase.from("profiles").select("couple_id").eq("id", this.userId).single();
+    if (meError) throw toDomainError(meError);
+    if (!me.couple_id) throw new DomainError("no_couple");
+    const { error } = await this.supabase.from("couples").update({ name }).eq("id", me.couple_id);
     if (error) throw toDomainError(error);
   }
 

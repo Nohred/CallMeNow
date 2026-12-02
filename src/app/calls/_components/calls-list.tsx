@@ -57,16 +57,28 @@ export function CallsList({
   return (
     <>
       <div className="space-y-3">
-        <button
-          type="button"
-          className={buttonClass("primary", "w-full sm:w-auto")}
-          onClick={() => {
-            setResult({ status: "idle" });
-            setSheet({ start: nextHour(), mode: { kind: "book" } });
-          }}
-        >
-          Book a call
-        </button>
+        <div className="grid grid-cols-2 gap-2 sm:flex">
+          <button
+            type="button"
+            className={buttonClass("primary", "w-full sm:w-auto")}
+            onClick={() => {
+              setResult({ status: "idle" });
+              setSheet({ start: nextHour(), mode: { kind: "book" } });
+            }}
+          >
+            Book a call
+          </button>
+          <button
+            type="button"
+            className={buttonClass("secondary", "w-full sm:w-auto")}
+            onClick={() => {
+              setResult({ status: "idle" });
+              setSheet({ start: nextHour(), mode: { kind: "book", ask: true } });
+            }}
+          >
+            Ask {partner.name}
+          </button>
+        </div>
         <FormMessage status={result.status} message={result.message} />
       </div>
 
@@ -90,7 +102,7 @@ export function CallsList({
                   {mine.toFormat("cccc d LLLL, HH:mm")} <span className="font-normal text-ink-muted">your time</span>
                 </p>
                 <p className="text-[0.9375rem] text-ink-muted tabular-nums">
-                  {theirs.toFormat("ccc HH:mm")} for {partner.name} {inPlace(partner.timeZone)}
+                  {theirs.toFormat("ccc d LLL, HH:mm")} for {partner.name} {inPlace(partner.timeZone)}
                   {call.bookedBy === "partner" ? ` · booked by ${partner.name}` : ""}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">

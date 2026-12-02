@@ -2,6 +2,7 @@ import { DateTime } from "luxon";
 import type { AccountStore } from "./account/store";
 import type { AvailabilityStore } from "./availability/store";
 import type { CalendarStore, CallStore } from "./calls/store";
+import type { CallRequestStore, Mailer } from "./requests/store";
 import { DomainError } from "./errors";
 
 /**
@@ -25,6 +26,12 @@ export interface DomainContext {
   calls?: CallStore;
   /** The caller's calendar subscription link. */
   calendar?: CalendarStore;
+  /** Call requests between the two partners. */
+  requests?: CallRequestStore;
+  /** Sends email (call requests and their answers). */
+  mailer?: Mailer;
+  /** Absolute origin of the app, for links in emails (e.g. "https://callmenow.nohred.com"). */
+  appUrl?: string;
 }
 
 export function createContext(overrides: Partial<DomainContext> = {}): DomainContext {
@@ -58,4 +65,10 @@ export function requireCalls(ctx: DomainContext): CallStore {
 export function requireCalendar(ctx: DomainContext): CalendarStore {
   if (!ctx.userId || !ctx.calendar) throw new DomainError("not_signed_in");
   return ctx.calendar;
+}
+
+/** The call-request store of a signed-in caller, or a not_signed_in error. */
+export function requireRequests(ctx: DomainContext): CallRequestStore {
+  if (!ctx.userId || !ctx.requests) throw new DomainError("not_signed_in");
+  return ctx.requests;
 }

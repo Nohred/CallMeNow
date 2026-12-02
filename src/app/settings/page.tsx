@@ -9,6 +9,7 @@ import { PrivateNav } from "@/app/_components/private-nav";
 import { ProfileForm } from "@/app/_components/profile-form";
 import { PageShell, PageTitle } from "@/app/_components/shell";
 import { PanelSkeleton } from "@/app/_components/skeleton";
+import { CoupleNameForm } from "./couple-name-form";
 import { MascotBadge } from "@/components/illustrations";
 import { mascotsFor } from "@/lib/mascot";
 import { placeFor } from "@/lib/place";
@@ -41,7 +42,7 @@ export default function SettingsPage() {
 }
 
 async function Settings() {
-  const { me, partner, pairing, pendingInviteExpiresAt } = await loadAccount();
+  const { me, partner, pairing, pendingInviteExpiresAt, coupleName } = await loadAccount();
   return (
     <>
       <Panel title="Profile">
@@ -49,6 +50,7 @@ async function Settings() {
       </Panel>
       <Panel title="Your partner">
         {pairing === "paired" && partner ? (
+          <>
           <div className="flex items-center gap-3">
             <MascotBadge kind={mascotsFor(me.timeZone, partner.timeZone).partner} size={40} className="bg-both-50" />
             <p className="text-[0.9375rem]" data-testid="partner">
@@ -56,6 +58,10 @@ async function Settings() {
               <span className="text-ink-muted"> · {placeFor(partner.timeZone)}</span>
             </p>
           </div>
+          <div className="mt-5 border-t border-rule pt-5">
+            <CoupleNameForm name={coupleName} placeholder={`${me.displayName} & ${partner.displayName}`} />
+          </div>
+          </>
         ) : pairing === "waiting_for_partner" ? (
           <InvitePanel pairing={pairing} timeZone={me.timeZone} activeUntil={pendingInviteExpiresAt} />
         ) : (

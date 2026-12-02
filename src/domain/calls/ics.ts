@@ -1,5 +1,8 @@
 import { DateTime } from "luxon";
+import { offsetTransitions } from "../time/clock-changes";
 import { localAnchor, type CallTiming } from "./occurrences";
+
+export { offsetTransitions };
 
 /*
  * iCalendar (RFC 5545) export. One-time calls use UTC times ("Z"). Weekly
@@ -69,27 +72,6 @@ function offsetText(minutes: number): string {
   const sign = minutes < 0 ? "-" : "+";
   const abs = Math.abs(minutes);
   return `${sign}${String(Math.floor(abs / 60)).padStart(2, "0")}${String(abs % 60).padStart(2, "0")}`;
-}
-
-/** Offset changes of `zone` between two instants, found by scanning days and bisecting to the minute. */
-export function offsetTransitions(zone: string, from: number, to: number): Array<{ at: number; before: number; after: number }> {
-  const offset = (ms: number) => DateTime.fromMillis(ms, { zone }).offset;
-  const out: Array<{ at: number; before: number; after: number }> = [];
-  const DAY = 86_400_000;
-  for (let t = from; t < to; t += DAY) {
-    const a = offset(t);
-    const b = offset(t + DAY);
-    if (a === b) continue;
-    let lo = t;
-    let hi = t + DAY;
-    while (hi - lo > 60_000) {
-      const mid = lo + Math.floor((hi - lo) / 2 / 60_000) * 60_000;
-      if (offset(mid) === a) lo = mid;
-      else hi = mid;
-    }
-    out.push({ at: hi, before: a, after: b });
-  }
-  return out;
 }
 
 /** A VTIMEZONE for `zone` covering ten years from `fromMs` (explicit transitions, no RRULE). */

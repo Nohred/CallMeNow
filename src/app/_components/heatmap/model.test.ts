@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { expandScheduleToUtc, localDaysWindow } from "@/domain/time/expand";
 import type { PersonSchedule } from "@/domain/schemas";
 import { sampleMexico, sampleNetherlands } from "./fixtures";
-import { addDays, buildHeatmapWeek, formatSlot, mondayOf, otherClockHours, pickHighlight, type StatusInterval } from "./model";
+import { addDays, buildHeatmapWeek, formatSlot, mondayOf, otherClockHours, pickHighlight, todayOn, windowLabel, type StatusInterval } from "./model";
 
 const MX = "America/Mexico_City";
 const NL = "Europe/Amsterdam";
@@ -92,10 +92,10 @@ describe("Europe/Amsterdam DST", () => {
   it("viewed from Mexico, the Netherlands' time shifts by an hour across the change", () => {
     const days = week("2027-03-22", MX);
     // Friday 07:00 in Mexico is 14:00 in the Netherlands (+7) before the change…
-    expect(formatSlot(days[4]!.cells[7]!, NL)).toBe("Fri 14:00–15:00");
+    expect(formatSlot(days[4]!.cells[7]!, NL)).toBe("Fri 26 Mar, 14:00–15:00");
     // …and the Monday after, 07:00 in Mexico is 15:00 there (+8).
     const next = week("2027-03-29", MX);
-    expect(formatSlot(next[0]!.cells[7]!, NL)).toBe("Mon 15:00–16:00");
+    expect(formatSlot(next[0]!.cells[7]!, NL)).toBe("Mon 29 Mar, 15:00–16:00");
     // The week of the change is flagged so the column labels aren't trusted blindly.
     expect(otherClockHours(days, MX, NL).shifts).toBe(true);
     expect(otherClockHours(week("2027-01-11", MX), MX, NL)).toMatchObject({ shifts: false });
@@ -113,7 +113,7 @@ describe("helpers", () => {
 
   it("formats a slot ending at midnight as 24:00", () => {
     expect(formatSlot({ start: at("2027-01-11", "23:00", MX), end: at("2027-01-12", "00:00", MX) }, MX)).toBe(
-      "Mon 23:00–24:00",
+      "Mon 11 Jan, 23:00–24:00",
     );
   });
 
@@ -121,11 +121,26 @@ describe("helpers", () => {
     const days = week("2027-01-11", MX);
     const during = pickHighlight(days, at("2027-01-11", "07:30", MX));
     expect(during?.kind).toBe("now");
-    expect(formatSlot(during!, MX)).toBe("Mon 07:00–09:00");
+    expect(formatSlot(during!, MX)).toBe("Mon 11 Jan, 07:00–09:00");
 
     const before = pickHighlight(days, at("2027-01-11", "05:00", MX));
     expect(before?.kind).toBe("next");
 
     expect(pickHighlight(days, null)?.kind).toBe("longest");
+  });
+});
+
+describe("rolling windows", () => {
+  it("labels the month and the range, also across months and years", () => {
+    expect(windowLabel("2026-12-02", 7)).toEqual({ month: "December 2026", range: "Wed 2 – Tue 8 Dec" });
+    expect(windowLabel("2027-03-29", 7)).toEqual({ month: "Mar – Apr 2027", range: "Mon 29 Mar – Sun 4 Apr" });
+    expect(windowLabel("2026-12-28", 7)).toEqual({ month: "Dec 2026 – Jan 2027", range: "Mon 28 Dec – Sun 3 Jan" });
+  });
+
+  it("starts on each person's own today", () => {
+    // 2026-12-02 23:30 in Mexico City is already Thursday morning in Amsterdam.
+    const instant = Date.parse("2026-12-03T05:30:00Z");
+    expect(todayOn(MX, instant)).toBe("2026-12-02");
+    expect(todayOn(NL, instant)).toBe("2026-12-03");
   });
 });

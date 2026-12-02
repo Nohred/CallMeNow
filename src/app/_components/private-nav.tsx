@@ -1,12 +1,15 @@
 import { cn } from "cn";
 import Link from "next/link";
+import { Suspense } from "react";
+import { RequestsBadge } from "./requests-badge";
 
 export type NavKey = "home" | "week" | "calls" | "settings" | "welcome";
 
 /**
  * Top links for signed-in pages, as pills on the wave. On phones they take a
  * full row of their own under the logo (four equal, thumb-sized targets).
- * Static, so it is part of the prerendered shell.
+ * Static, so it is part of the prerendered shell; only the requests badge on
+ * Home streams in.
  */
 export function PrivateNav({ current }: { current: NavKey }) {
   const links = [
@@ -31,6 +34,11 @@ export function PrivateNav({ current }: { current: NavKey }) {
           )}
         >
           {link.label}
+          {link.key === "home" && (
+            <Suspense fallback={null}>
+              <RequestsBadge />
+            </Suspense>
+          )}
         </Link>
       ))}
     </nav>

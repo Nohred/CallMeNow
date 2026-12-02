@@ -7,6 +7,7 @@ import {
   deleteMyAccount,
   getMyAccount,
   joinCouple,
+  renameCouple,
   startCouple,
   updateMyProfile,
 } from "./account/functions";
@@ -18,6 +19,7 @@ import {
 } from "./availability/functions";
 import { getCalendarFeed, regenerateCalendarFeed } from "./calls/calendar";
 import { cancelCall, listUpcomingCalls, rescheduleCall, scheduleCall } from "./calls/functions";
+import { cancelCallRequest, listCallRequests, requestCall, respondToCallRequest } from "./requests/functions";
 
 /**
  * Every domain function the app exposes. The UI and Server Actions call them
@@ -35,6 +37,7 @@ export const domainRegistry = [
   createInviteCode,
   joinCouple,
   deleteMyAccount,
+  renameCouple,
   getMyAvailability,
   setWeeklyAvailability,
   addAvailabilityOverride,
@@ -45,6 +48,10 @@ export const domainRegistry = [
   listUpcomingCalls,
   getCalendarFeed,
   regenerateCalendarFeed,
+  requestCall,
+  respondToCallRequest,
+  cancelCallRequest,
+  listCallRequests,
 ] as const;
 
 export type DomainFunctionName = (typeof domainRegistry)[number]["name"];

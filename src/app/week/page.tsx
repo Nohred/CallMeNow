@@ -3,7 +3,7 @@ import { DateTime } from "luxon";
 import { Suspense } from "react";
 import { loadAccount } from "@/app/_data/account";
 import { expandForDisplay, loadAvailability } from "@/app/_data/schedules";
-import { buildPersonWeek, mondayOf } from "@/app/_components/heatmap/model";
+import { buildPersonWeek } from "@/app/_components/heatmap/model";
 import { PrivateNav } from "@/app/_components/private-nav";
 import { PageShell, PageTitle } from "@/app/_components/shell";
 import { PanelSkeleton } from "@/app/_components/skeleton";
@@ -47,10 +47,10 @@ async function Week() {
     return { date, hours: blocksToHours(blocks), note: list.find((e) => e.note)?.note ?? null, description: describeDay(blocks) };
   });
 
-  const weekStart = mondayOf(now.toMillis(), zone);
+  // 14 days starting today on my clock, shown 7 at a time.
   const partnerDays =
     account.pairing === "paired" && partner?.hasTypicalWeek
-      ? buildPersonWeek(weekStart, zone, await expandForDisplay(partner, weekStart, 14), 14)
+      ? buildPersonWeek(today, zone, await expandForDisplay(partner, today, 14), 14)
       : null;
 
   return (

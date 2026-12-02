@@ -27,14 +27,13 @@ Plan: ~/.claude/plans/pasted-content-id-d68d-finish-curried-platypus-of-508328fd
 - Security review fix: .ics escaping (CR/LF, control chars, ';'), display names without control chars.
 - Docs: CLAUDE.md (v1 decisions), SPEC.md (v1 done), README.
 
-## Next (needs the user)
-1. Apply the 2 new migrations to the hosted Supabase project, in order:
-   20261203090000_exceptions, 20261203120000_calls_and_calendar (`pnpm exec supabase db push`).
-   (`db push --dry-run` first to list them.)
-2. Push main → watch the Vercel deployment → verify production at 390 px
-   (sign-in needs the user's email code): My week, Home heatmap, Calls, .ics download, feed.
-3. Test together on real phones (list in the final summary).
+## v1.1 (2 Dec 2026)
+- Dated, rolling 7-day windows with month headers; clearer "My clock / Ben's clock" switch (remembered).
+- Call requests by email: ask from the heatmap, "Next shared time" or Calls; partner accepts/declines on Home.
+- Richer Home: couple name, greeting, day part, at-a-glance tiles, coming up, requests panel + nav badge.
+- Migration `20261204090000_call_requests.sql` + pgTAP `requests.test.sql`; e2e `request.spec.ts`.
 
-## Open questions / waiting for the user
-- Approve applying the new migrations to the hosted Supabase project (`supabase db push`).
-- Push to main only after the migrations are live (the new code needs them).
+## Next (needs the user)
+1. Resend: create a send-only key and set `RESEND_API_KEY` on Vercel (Production + Preview).
+2. Apply `20261204090000_call_requests.sql` to the hosted project, then push main and watch the deploy.
+3. Try a real request between both phones (email arrives, Accept books the call).

@@ -1,10 +1,10 @@
 "use client";
 
 import { DateTime } from "luxon";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BookingSheet } from "@/app/_components/booking-sheet";
 import { FormMessage } from "@/app/_components/form";
-import { Heatmap, type HeatmapPerson } from "@/app/_components/heatmap/heatmap";
+import { Heatmap, type HeatmapClock, type HeatmapPerson } from "@/app/_components/heatmap/heatmap";
 import type { TimeSpan } from "@/app/_components/heatmap/model";
 import { buttonClass, surfaceClass } from "@/app/_components/styles";
 import { MascotBadge } from "@/components/illustrations";
@@ -23,6 +23,8 @@ function span(slot: SharedSlot, zone: string) {
   return `${a.toFormat("ccc d LLL, HH:mm")}–${sameDay ? end : `${b.toFormat("ccc")} ${end}`}`;
 }
 
+const CLOCK_KEY = "callmenow:clock";
+
 function length(slot: SharedSlot) {
   const minutes = Math.round((slot.end - slot.start) / 60_000);
   return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ""}`;
@@ -36,16 +38,29 @@ export function HomeBoard({
   viewer,
   partner,
   calls,
-  weekStart,
+  startDates,
   slots,
 }: {
   viewer: HeatmapPerson;
   partner: HeatmapPerson;
   calls: TimeSpan[];
-  weekStart: string;
+  /** Today on each person's clock: the heatmap's 7 days start there. */
+  startDates: { viewer: string; partner: string };
   slots: SharedSlot[];
 }) {
-  const [booking, setBooking] = useState<number | null>(null);
+  // Whose clock everything is shown on; remembered on this device.
+  const [clock, setClock] = useState<HeatmapClock>("viewer");
+  useEffect(() => {
+    // Read after mount: localStorage only exists in the browser.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (localStorage.getItem(CLOCK_KEY) === "partner") setClock("partner");
+  }, []);
+  const chooseClock = (next: HeatmapClock) => {
+    setClock(next);
+    localStorage.setItem(CLOCK_KEY, next);
+  };
+  const [first, second] = clock === "viewer" ? [viewer, partner] : [partner, viewer];
+  const [booking, setBooking] = useState<{ start: number; ask: boolean } | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const upcoming = slots;
 
@@ -60,13 +75,15 @@ export function HomeBoard({
         viewer={viewer}
         partner={partner}
         calls={calls}
-        weekStart={weekStart}
+        weekStart={startDates}
         weeks={2}
+        clock={clock}
+        onClockChange={chooseClock}
         title="Your next two weeks"
         bannerOnlyNow
-        onBook={(start) => {
+        onBook={(start, ask = false) => {
           setDone(null);
-          setBooking(start);
+          setBooking({ start, ask });
         }}
       />
 
@@ -80,28 +97,41 @@ export function HomeBoard({
         ) : (
           <ul className="mt-4 divide-y divide-rule" aria-label="Shared free time">
             {upcoming.map((slot) => (
-              <li key={slot.start} className="flex flex-wrap items-center gap-3 py-3">
+              <li key={slot.start} className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="flex items-center gap-2 font-semibold tabular-nums">
-                    <MascotBadge kind={viewer.mascot} size={22} />
-                    {span(slot, viewer.timeZone)}
+                    <MascotBadge kind={first.mascot} size={22} />
+                    {span(slot, first.timeZone)}
+                    {first !== viewer && <span className="font-normal text-ink-muted">{inPlace(first.timeZone)}</span>}
                     <span className="text-sm font-normal text-ink-muted">· {length(slot)}</span>
                   </p>
                   <p className="flex items-center gap-2 text-sm text-ink-muted tabular-nums">
-                    <MascotBadge kind={partner.mascot} size={22} />
-                    {span(slot, partner.timeZone)} {inPlace(partner.timeZone)}
+                    <MascotBadge kind={second.mascot} size={22} />
+                    {span(slot, second.timeZone)} {second === viewer ? "your time" : inPlace(second.timeZone)}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  className={buttonClass("secondary", "h-11 px-4 text-sm")}
-                  onClick={() => {
-                    setDone(null);
-                    setBooking(slot.start);
-                  }}
-                >
-                  Book
-                </button>
+                <div className="grid grid-cols-2 gap-2 sm:flex">
+                  <button
+                    type="button"
+                    className={buttonClass("secondary", "h-11 px-4 text-sm")}
+                    onClick={() => {
+                      setDone(null);
+                      setBooking({ start: slot.start, ask: false });
+                    }}
+                  >
+                    Book
+                  </button>
+                  <button
+                    type="button"
+                    className={buttonClass("secondary", "h-11 px-3 text-sm")}
+                    onClick={() => {
+                      setDone(null);
+                      setBooking({ start: slot.start, ask: true });
+                    }}
+                  >
+                    Ask {partner.name}
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
@@ -110,8 +140,8 @@ export function HomeBoard({
 
       <BookingSheet
         open={booking !== null}
-        start={booking}
-        mode={{ kind: "book" }}
+        start={booking?.start ?? null}
+        mode={{ kind: "book", ask: booking?.ask ?? false }}
         me={{ timeZone: viewer.timeZone }}
         partner={{ name: partner.name, timeZone: partner.timeZone }}
         onClose={() => setBooking(null)}

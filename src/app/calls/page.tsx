@@ -3,7 +3,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { loadAccount } from "@/app/_data/account";
-import { loadUpcomingCalls } from "@/app/_data/schedules";
+import { loadCallRequests, loadUpcomingCalls } from "@/app/_data/schedules";
+import { RequestsPanel } from "@/app/_components/requests-panel";
+import { mascotsFor } from "@/lib/mascot";
 import { PrivateNav } from "@/app/_components/private-nav";
 import { PageShell, PageTitle } from "@/app/_components/shell";
 import { PanelSkeleton } from "@/app/_components/skeleton";
@@ -25,7 +27,8 @@ export default function CallsPage() {
 async function Calls() {
   const account = await loadAccount();
   if (account.pairing !== "paired" || !account.partner) redirect("/welcome");
-  const { occurrences } = await loadUpcomingCalls(60);
+  const [{ occurrences }, { requests }] = await Promise.all([loadUpcomingCalls(60), loadCallRequests()]);
+  const mascots = mascotsFor(account.me.timeZone, account.partner.timeZone);
 
   // One row per call (a weekly series shows its next occurrence).
   const series = new Map<string, CallSeries>();
@@ -37,6 +40,11 @@ async function Calls() {
 
   return (
     <div className="space-y-4">
+      <RequestsPanel
+        requests={requests}
+        me={{ name: account.me.displayName, timeZone: account.me.timeZone, mascot: mascots.viewer }}
+        partner={{ name: account.partner.displayName, timeZone: account.partner.timeZone, mascot: mascots.partner }}
+      />
       <CallsList
         calls={[...series.values()]}
         me={{ timeZone: account.me.timeZone }}
