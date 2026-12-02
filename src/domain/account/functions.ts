@@ -18,6 +18,7 @@ export const DisplayNameSchema = z
   .trim()
   .min(1, "Enter a name.")
   .max(60, "Use 60 characters or fewer.")
+  .refine((name) => !/[\u0000-\u001f\u007f]/.test(name), "Use letters, numbers and punctuation only.")
   .describe("Name shown to the partner, e.g. \"Ana\".");
 
 const PersonSchema = z

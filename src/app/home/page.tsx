@@ -14,6 +14,7 @@ import { findCommonFreeSlots } from "@/domain/time/overlap";
 import { getDomainContext } from "@/lib/auth";
 import { mascotsFor } from "@/lib/mascot";
 import { DateTime } from "luxon";
+import { InstallHint } from "@/app/_components/install-hint";
 import { HomeBoard } from "./_components/home-board";
 
 const QUARTER = 15 * 60_000;
@@ -85,7 +86,8 @@ async function Home() {
   const mascots = mascotsFor(zone, partner.timeZone);
 
   return (
-    <div className="pt-4">
+    <div className="space-y-4 pt-4">
+      <InstallHint />
       <HomeBoard
         viewer={{ name: "You", timeZone: zone, mascot: mascots.viewer, intervals: viewerIntervals }}
         partner={{ name: partner.displayName, timeZone: partner.timeZone, mascot: mascots.partner, intervals: partnerIntervals }}

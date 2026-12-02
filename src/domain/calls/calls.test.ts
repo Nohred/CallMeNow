@@ -191,7 +191,7 @@ describe("ics", () => {
     expect(validateIcs(text)).toEqual([]);
     expect(text).toContain("DTSTART:20270321T190000Z\r\n");
     expect(text).toContain("DURATION:PT30M\r\n");
-    expect(text).toContain("SUMMARY:Call with Ana\\, Ben\; and you\r\n");
+    expect(text).toContain("SUMMARY:Call with Ana\\, Ben\\; and you\r\n");
     expect(text).toContain("TRIGGER:-PT15M\r\n");
     expect(text).toContain("UID:c0ffee00-0000-4000-8000-000000000001@callmenow\r\n");
     expect(text).not.toContain("RRULE");
@@ -222,6 +222,14 @@ describe("ics", () => {
     expect(text).toContain("STATUS:CANCELLED");
     expect(text).toContain("SEQUENCE:300");
     expect(text).not.toContain("VALARM");
+  });
+
+  it("never lets a value start a new line (CR/LF injection)", () => {
+    const evil = "Ana\r\nATTENDEE:mailto:x@example.com\rBEGIN:VALARM\u0007";
+    const text = buildCalendar([{ call: baseCall, options: { summary: evil, now: NOW_MS } }]);
+    expect(validateIcs(text)).toEqual([]);
+    expect(text).not.toMatch(/\r\nATTENDEE/);
+    expect(text).toContain("SUMMARY:Ana\\nATTENDEE:mailto:x@example.com\\nBEGIN:VALARM\r\n");
   });
 
   it("folds long lines at 75 octets, multibyte-safe", () => {

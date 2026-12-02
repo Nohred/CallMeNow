@@ -20,6 +20,11 @@ comment on column public.calls.time_zone is
 grant insert (time_zone) on public.calls to authenticated;
 grant update (time_zone) on public.calls to authenticated;
 
+-- Display names end up in calendar files: no control characters (line breaks
+-- could inject calendar properties). NOT VALID: checks new writes only.
+alter table public.profiles add constraint profiles_display_name_printable
+  check (display_name !~ '[[:cntrl:]]') not valid;
+
 -- ─── 2. Calls RPCs ───────────────────────────────────────────────────────────
 
 create function public.schedule_call(

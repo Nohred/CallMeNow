@@ -27,9 +27,18 @@ export interface IcsOptions {
 const CRLF = "\r\n";
 const PRODID = "-//CallMeNow//Calls//EN";
 
-/** Escapes TEXT values (RFC 5545 §3.3.11). */
+/**
+ * Escapes TEXT values (RFC 5545 §3.3.11). Any line break (CR, LF or CRLF)
+ * becomes "\n" and other control characters are dropped, so a value can never
+ * start a new content line (no property injection through names or notes).
+ */
 export function escapeText(value: string): string {
-  return value.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/;/g, "\;").replace(/,/g, "\\,");
+  return value
+    .replace(/\\/g, "\\\\")
+    .replace(/\r\n?|\n/g, "\\n")
+    .replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,");
 }
 
 /** Folds a content line to at most 75 octets per line (RFC 5545 §3.1). */
