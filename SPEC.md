@@ -21,12 +21,12 @@ Una web app privada (PWA), con interfaz en inglés, para dos personas: cada una 
 
 La v1 resuelve el problema real (llamarse seguido) con 5 funciones; todo lo demás espera a que la v1 se use al menos 2 semanas.
 
-### MVP (v1)
+### MVP (v1) — terminada
 
 | # | Función | Historia de usuario |
 | --- | --- | --- |
 | 1 | Emparejamiento | Como usuario, entro con mi correo y me uno a la pareja con un código de invitación de un solo uso. |
-| 2 | Semana tipo | Como usuario, pinto en una cuadrícula de 7 días × bloques de 30 min si estoy ocupado, dormido o libre. |
+| 2 | Semana tipo | Como usuario, pinto en una cuadrícula de 7 días × bloques de 1 hora si estoy ocupado o dormido; lo que no pinto cuenta como libre. |
 | 3 | Excepciones | Como usuario, marco un día o rango concreto distinto a mi semana tipo (viaje, examen, fiesta). |
 | 4 | Vista de traslape | Como usuario, veo los próximos 7–14 días con los huecos en común resaltados, en mi hora y con la hora de mi pareja al lado. |
 | 5 | Llamadas fijas | Como usuario, aparto un hueco como llamada (única o semanal), y ambos la recibimos en el calendario del teléfono con alarma. |
@@ -204,11 +204,16 @@ Cinco fases cortas; la app es usable al terminar la fase 3, y conviene que la us
 5. **Mejoras:** excepciones por fecha, PWA instalable; después push.
 6. **Asistente (futuro):** voz a texto, modelo con herramientas sobre la capa de dominio, vista previa y confirmación.
 
+### Estado
+
+**v1 terminada (diciembre 2026):** las 5 funciones del MVP están construidas (emparejamiento, semana tipo, excepciones, vista de traslape, llamadas con .ics y suscripción) más la PWA instalable. Detalles y desviaciones en CLAUDE.md ("Decisions & deviations (v1)"). Siguiente paso: usarla dos semanas antes de la v2.
+
 ### Decisiones pendientes
 
-- [ ] ¿Bloques de 30 o de 60 minutos en la cuadrícula?
-- [ ] Login decidido: código de 6 dígitos por correo, enviado con Resend como SMTP de Supabase.
-- [ ] Dominio decidido: la app en callmenow.nohred.com y los correos desde no-reply@mail.nohred.com (Resend), con DNS en Cloudflare.
+- [x] Bloques de **60 minutos** en la cuadrícula (la capa de dominio sigue en minutos).
+- [x] Login decidido: código de 6 dígitos por correo, enviado con Resend como SMTP de Supabase.
+- [x] Dominio decidido: la app en callmenow.nohred.com (servida por Vercel) y los correos desde no-reply@mail.nohred.com (Resend), con DNS en Cloudflare.
+- [x] Llamadas semanales: se mueven o cancelan como serie completa; saltar una semana queda para v2.
 - [ ] ¿Qué otras funciones tenías en mente? Se acomodan en la lista de v2.
 
 Ya decidido: interfaz en inglés; sin metas de llamadas.

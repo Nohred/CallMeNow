@@ -23,9 +23,17 @@ Plan: ~/.claude/plans/pasted-content-id-d68d-finish-curried-platypus-of-508328fd
   `/calls/[id]/ics`; `/api/calendar/<token>.ics`; Settings "Calendar subscription".
 - E2E: week.spec.ts, couple.spec.ts (two users end to end) pass at 390 and 1280; full suite 29/29.
 
-## Next
-1. Milestone E (PWA: manifest, icons, iOS meta, service worker, install hint, CSP check).
-2. Docs (CLAUDE.md decisions, SPEC.md v1 done, README), full run, then push + deploy (needs the user).
+- E: manifest, next/og icons, iOS meta, app-shell service worker + /offline, install hint; pwa.spec.ts.
+- Security review fix: .ics escaping (CR/LF, control chars, ';'), display names without control chars.
+- Docs: CLAUDE.md (v1 decisions), SPEC.md (v1 done), README.
+
+## Next (needs the user)
+1. Apply the 2 new migrations to the hosted Supabase project, in order:
+   20261203090000_exceptions, 20261203120000_calls_and_calendar (`pnpm exec supabase db push`).
+   (`db push --dry-run` first to list them.)
+2. Push main → watch the Vercel deployment → verify production at 390 px
+   (sign-in needs the user's email code): My week, Home heatmap, Calls, .ics download, feed.
+3. Test together on real phones (list in the final summary).
 
 ## Open questions / waiting for the user
 - Approve applying the new migrations to the hosted Supabase project (`supabase db push`).

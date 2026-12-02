@@ -6,7 +6,23 @@ books calls that land in both phone calendars.
 
 The full product spec (in Spanish) is in [SPEC.md](SPEC.md). The app itself is English-only.
 
-**Status:** phase 1 of 6 (foundation). See the spec's build plan for what comes next.
+**Status:** v1 is done: pairing, "My week" (paint your typical week), date exceptions, the two-week
+overlap heatmap on both clocks, calls (one-time or weekly) with an .ics download and a calendar
+subscription feed, and an installable PWA. Next: use it for two weeks, then v2 (see the spec).
+
+## What's where in the app
+
+| Route | What it does |
+| --- | --- |
+| `/home` | Both partners' next two weeks on either clock, "Next shared time", book from a cell or a slot |
+| `/week` | Paint your typical week (tap/drag/keyboard), date exceptions, your partner's week on your clock |
+| `/calls` | Upcoming calls on both clocks: add to calendar (.ics), change, cancel, book |
+| `/settings` | Profile and time zone, partner, calendar subscription link, sign out, delete account |
+| `/calls/<id>/ics` | One call as .ics (signed-in members of the couple only) |
+| `/api/calendar/<token>.ics` | Calendar subscription feed; the 256-bit token is the credential (regenerable in Settings) |
+
+Weekly calls repeat at the same local time on the clock of whoever booked them, so the other
+person's time moves by an hour when only one country changes clocks.
 
 ## Stack
 
@@ -31,7 +47,7 @@ pnpm dev                      # http://localhost:3000
 | --- | --- |
 | `pnpm dev` | Dev server |
 | `pnpm test` | Unit tests (Vitest), incl. time zone and DST cases |
-| `pnpm e2e` | Playwright smoke test at 390 px (builds and starts the app) |
+| `pnpm e2e` | Playwright at 390 px and 1280 px, incl. the two-user story (builds and starts the app) |
 | `pnpm lint` / `pnpm typecheck` | ESLint / TypeScript |
 | `pnpm db:start` / `pnpm db:stop` | Local Supabase |
 | `pnpm db:reset` | Recreate the local database from `supabase/migrations` |
@@ -59,7 +75,9 @@ e2e/               Playwright tests.
    - `NEXT_PUBLIC_SUPABASE_URL`: Supabase → Project Settings → API
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: the `sb_publishable_…` key
    - `CRON_SECRET`: output of `openssl rand -hex 32`
-3. `vercel.json` schedules `/api/cron/keepalive` once a day so the free Supabase project is
+3. Every push to `main` deploys. Apply new migrations to the hosted project **before** pushing
+   code that needs them (`pnpm exec supabase db push`), otherwise the new pages fail.
+4. `vercel.json` schedules `/api/cron/keepalive` once a day so the free Supabase project is
    not paused for inactivity.
 
 The Supabase secret key (formerly `service_role`) is not used and must never be added with a
