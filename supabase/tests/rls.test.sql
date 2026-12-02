@@ -31,8 +31,8 @@ insert into public.availability_rules (user_id, weekday, start_min, end_min, sta
   ('00000000-0000-0000-0000-00000000000b', 0, 1080, 1320, 'free'),
   ('00000000-0000-0000-0000-00000000000c', 0, 0, 1440, 'free');
 
-insert into public.calls (couple_id, starts_at, duration_min, created_by) values
-  ('10000000-0000-0000-0000-000000000001', '2027-01-05T00:00:00Z', 60, '00000000-0000-0000-0000-00000000000a');
+insert into public.calls (couple_id, starts_at, duration_min, created_by, time_zone) values
+  ('10000000-0000-0000-0000-000000000001', '2027-01-05T00:00:00Z', 60, '00000000-0000-0000-0000-00000000000a', 'UTC');
 
 insert into public.invites (couple_id, code_hash, created_by) values
   ('10000000-0000-0000-0000-000000000002', sha256('cat-invite'::bytea), '00000000-0000-0000-0000-00000000000c');
@@ -163,8 +163,8 @@ select throws_ok(
 );
 
 select lives_ok(
-  $$ insert into public.calls (couple_id, starts_at, duration_min)
-     values ('10000000-0000-0000-0000-000000000001', '2027-01-12T00:00:00Z', 30) $$,
+  $$ insert into public.calls (couple_id, starts_at, duration_min, time_zone)
+     values ('10000000-0000-0000-0000-000000000001', '2027-01-12T00:00:00Z', 30, 'UTC') $$,
   'Ana can schedule a call for her couple'
 );
 
@@ -201,8 +201,8 @@ select is_empty($$ select 1 from public.calls $$, 'Cat cannot read couple 1''s c
 select is_empty($$ select 1 from public.change_log $$, 'Cat cannot read Ana''s change log');
 
 select throws_ok(
-  $$ insert into public.calls (couple_id, starts_at, duration_min)
-     values ('10000000-0000-0000-0000-000000000001', '2027-01-05T00:00:00Z', 30) $$,
+  $$ insert into public.calls (couple_id, starts_at, duration_min, time_zone)
+     values ('10000000-0000-0000-0000-000000000001', '2027-01-05T00:00:00Z', 30, 'UTC') $$,
   '42501',
   null,
   'Cat cannot schedule a call for couple 1'

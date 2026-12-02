@@ -27,3 +27,6 @@ export {
   setWeeklyAvailability,
 } from "./availability/functions";
 export type { AvailabilityStore } from "./availability/store";
+export { getCalendarFeed, regenerateCalendarFeed } from "./calls/calendar";
+export { cancelCall, listUpcomingCalls, rescheduleCall, scheduleCall } from "./calls/functions";
+export type { CalendarStore, CallRecord, CallStore } from "./calls/store";

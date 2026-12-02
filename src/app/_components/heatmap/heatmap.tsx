@@ -67,9 +67,17 @@ export function Heatmap({
   viewer,
   partner,
   calls = NO_CALLS,
-  weekStart,
+  weekStart: firstWeek,
   title = "Your week",
+  weeks = 1,
+  onBook,
+  bannerOnlyNow = false,
 }: {
+  /** How many consecutive weeks can be paged through (This week / Next week). */
+  weeks?: number;
+  /** When given, the slot details offer "Book a call" for hours that haven't ended. */
+  onBook?: (start: number) => void;
+  bannerOnlyNow?: boolean;
   viewer: HeatmapPerson;
   partner: HeatmapPerson;
   calls?: TimeSpan[];
@@ -78,6 +86,8 @@ export function Heatmap({
   title?: string;
 }) {
   const titleId = useId();
+  const [week, setWeek] = useState(0);
+  const weekStart = useMemo(() => DateTime.fromISO(firstWeek, { zone: "utc" }).plus({ weeks: week }).toISODate()!, [firstWeek, week]);
   const [clock, setClock] = useState<"viewer" | "partner">("viewer");
   const displayZone = clock === "viewer" ? viewer.timeZone : partner.timeZone;
   const otherZone = clock === "viewer" ? partner.timeZone : viewer.timeZone;
@@ -207,7 +217,7 @@ export function Heatmap({
 
   return (
     <div className="space-y-5">
-      <BothFreeBanner days={viewerDays} now={now} viewer={viewer} partner={partner} />
+      <BothFreeBanner days={viewerDays} now={now} viewer={viewer} partner={partner} onlyNow={bannerOnlyNow} />
 
       <section
         ref={cardRef}
@@ -224,6 +234,25 @@ export function Heatmap({
               an hour to see it on both clocks.
             </p>
           </div>
+          <div className="flex flex-wrap gap-2">
+          {weeks > 1 && (
+            <div role="group" aria-label="Week" className="flex rounded-control bg-secondary p-1 text-sm font-semibold">
+              {Array.from({ length: weeks }, (_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-pressed={week === i}
+                  onClick={() => {
+                    setWeek(i);
+                    setOpen(null);
+                  }}
+                  className="inline-flex min-h-9 items-center rounded-[9px] px-3 text-ink-muted transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/40 aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-rest"
+                >
+                  {i === 0 ? "This week" : i === 1 ? "Next week" : `In ${i} weeks`}
+                </button>
+              ))}
+            </div>
+          )}
           <div role="group" aria-label="Clock" className="flex rounded-control bg-secondary p-1 text-sm font-semibold">
             {(["viewer", "partner"] as const).map((key) => (
               <button
@@ -239,6 +268,7 @@ export function Heatmap({
                 {key === "viewer" ? "Your time" : `${partner.name}’s time`}
               </button>
             ))}
+          </div>
           </div>
         </div>
 
@@ -393,11 +423,18 @@ export function Heatmap({
         {openCell && (
           <div
             ref={popRef}
-            role="tooltip"
+            // With a "Book a call" button inside, it is a small non-modal dialog rather than a tooltip.
+            role={onBook ? "dialog" : "tooltip"}
+            aria-label={onBook ? "Slot details" : undefined}
             key={`${open?.day}-${open?.hour}`}
             className="anim-rise pointer-events-auto invisible absolute top-0 left-0 z-20 w-[17.5rem] max-w-[calc(100%-1rem)] rounded-control bg-surface p-3.5 text-sm shadow-float ring-1 ring-outline/10"
           >
-            <SlotDetails cell={openCell} viewer={viewer} partner={partner} />
+            <SlotDetails
+              cell={openCell}
+              viewer={viewer}
+              partner={partner}
+              onBook={onBook && now !== null && openCell.end > now && openCell.state !== "skipped" ? () => onBook(Math.max(openCell.start, roundUp(now))) : undefined}
+            />
           </div>
         )}
       </section>
@@ -405,7 +442,23 @@ export function Heatmap({
   );
 }
 
-function SlotDetails({ cell, viewer, partner }: { cell: HeatmapCell; viewer: HeatmapPerson; partner: HeatmapPerson }) {
+/** The next quarter hour at or after `ms`. */
+function roundUp(ms: number): number {
+  const q = 15 * 60_000;
+  return Math.ceil(ms / q) * q;
+}
+
+function SlotDetails({
+  cell,
+  viewer,
+  partner,
+  onBook,
+}: {
+  cell: HeatmapCell;
+  viewer: HeatmapPerson;
+  partner: HeatmapPerson;
+  onBook?: () => void;
+}) {
   const kind = kindOf(cell);
   return (
     <div>
@@ -434,6 +487,15 @@ function SlotDetails({ cell, viewer, partner }: { cell: HeatmapCell; viewer: Hea
         </ul>
       )}
       {cell.repeated && <p className="mt-2 text-[0.8125rem] text-ink-muted">Clocks go back tonight, so this hour happens twice.</p>}
+      {onBook && (
+        <button
+          type="button"
+          onClick={onBook}
+          className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-control bg-primary text-[0.9375rem] font-semibold text-primary-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+        >
+          {cell.state === "booked" ? "Book another call" : "Book a call"}
+        </button>
+      )}
     </div>
   );
 }

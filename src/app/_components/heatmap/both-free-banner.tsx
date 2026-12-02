@@ -22,14 +22,17 @@ export function BothFreeBanner({
   now,
   viewer,
   partner,
+  onlyNow = false,
 }: {
+  /** Show the callout only while both are free right now (Home); otherwise also the next/longest stretch. */
+  onlyNow?: boolean;
   days: HeatmapDay[];
   now: number | null;
   viewer: { name: string; timeZone: string };
   partner: { name: string; timeZone: string };
 }) {
   const highlight = pickHighlight(days, now);
-  if (!highlight) return null;
+  if (!highlight || (onlyNow && highlight.kind !== "now")) return null;
 
   const viewerSlot = formatSlot(highlight, viewer.timeZone);
   const partnerSlot = formatSlot(highlight, partner.timeZone);

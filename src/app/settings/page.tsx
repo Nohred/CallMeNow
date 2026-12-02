@@ -13,6 +13,10 @@ import { MascotBadge } from "@/components/illustrations";
 import { mascotsFor } from "@/lib/mascot";
 import { placeFor } from "@/lib/place";
 import { listTimeZones } from "@/lib/time-zones";
+import { getCalendarFeed } from "@/domain/calls/calendar";
+import { runDomainFunction } from "@/domain/run";
+import { getDomainContext } from "@/lib/auth";
+import { CalendarFeed } from "./calendar-feed";
 import { DeleteAccount, SignOutButton } from "./danger-zone";
 
 export const metadata: Metadata = { title: "Settings · CallMeNow" };
@@ -63,6 +67,16 @@ async function Settings() {
           </div>
         )}
       </Panel>
+      {pairing === "paired" && <CalendarPanel />}
     </>
+  );
+}
+
+async function CalendarPanel() {
+  const feed = await runDomainFunction(getCalendarFeed, {}, await getDomainContext());
+  return (
+    <Panel title="Calendar subscription" id="calendar">
+      <CalendarFeed createdAt={feed.createdAt} />
+    </Panel>
   );
 }

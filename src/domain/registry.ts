@@ -16,6 +16,8 @@ import {
   getMyAvailability,
   setWeeklyAvailability,
 } from "./availability/functions";
+import { getCalendarFeed, regenerateCalendarFeed } from "./calls/calendar";
+import { cancelCall, listUpcomingCalls, rescheduleCall, scheduleCall } from "./calls/functions";
 
 /**
  * Every domain function the app exposes. The UI and Server Actions call them
@@ -37,6 +39,12 @@ export const domainRegistry = [
   setWeeklyAvailability,
   addAvailabilityOverride,
   clearAvailability,
+  scheduleCall,
+  rescheduleCall,
+  cancelCall,
+  listUpcomingCalls,
+  getCalendarFeed,
+  regenerateCalendarFeed,
 ] as const;
 
 export type DomainFunctionName = (typeof domainRegistry)[number]["name"];

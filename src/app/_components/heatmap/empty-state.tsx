@@ -1,11 +1,25 @@
+import Link from "next/link";
 import { EmptyScene } from "@/components/illustrations";
-import { surfaceClass } from "../styles";
+import { buttonClass, surfaceClass } from "../styles";
 
 /**
  * What the heatmap card shows before either person has painted a typical
  * week: a ghost of the grid behind the mascots and one clear next step.
  */
-export function HeatmapEmptyState({ partnerName }: { partnerName: string }) {
+export function HeatmapEmptyState({
+  partnerName,
+  waitingFor = "both",
+}: {
+  partnerName: string;
+  /** Who still has to paint a typical week. */
+  waitingFor?: "both" | "me" | "partner";
+}) {
+  const lead =
+    waitingFor === "partner"
+      ? `Your week is saved. As soon as ${partnerName} paints theirs, the hours you’re both free light up here in teal.`
+      : waitingFor === "me"
+        ? `${partnerName} has painted their week. Paint yours and the hours you’re both free light up here in teal.`
+        : `Once you and ${partnerName} each paint a typical week, the hours you’re both free light up here in teal.`;
   return (
     <section aria-labelledby="week-empty" className={`${surfaceClass} relative overflow-hidden px-5 py-8 shadow-float sm:px-10 sm:py-12`}>
       <div
@@ -19,14 +33,12 @@ export function HeatmapEmptyState({ partnerName }: { partnerName: string }) {
       <div className="relative mx-auto flex max-w-[26rem] flex-col items-center text-center">
         <EmptyScene />
         <h2 id="week-empty" className="mt-4 text-[1.25rem] font-bold tracking-[-0.01em] text-balance">
-          Your week is still a blank page
+          {waitingFor === "partner" ? `Waiting for ${partnerName}’s week` : "Your week is still a blank page"}
         </h2>
-        <p className="mt-2 text-ink-muted text-pretty">
-          Once you and {partnerName} each paint a typical week, the hours you’re both free light up here in teal.
-        </p>
-        <button type="button" disabled className="mt-6 inline-flex h-12 items-center rounded-control bg-secondary px-5 text-[0.9375rem] font-semibold text-ink-muted">
-          Painting your week arrives in the next update
-        </button>
+        <p className="mt-2 text-ink-muted text-pretty">{lead}</p>
+        <Link href="/week" className={buttonClass(waitingFor === "partner" ? "secondary" : "primary", "mt-6")}>
+          {waitingFor === "partner" ? "Review my week" : "Paint my week"}
+        </Link>
       </div>
     </section>
   );

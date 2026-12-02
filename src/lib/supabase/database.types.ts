@@ -51,16 +51,30 @@ export type Database = {
                   Relationships: [
                     
                   ]
-                },"calls": {
+                },"calendar_feeds": {
                   Row: {
-                    "couple_id": string,"created_at": string,"created_by": string,"duration_min": number,"id": string,"recurrence": Database["public"]['Enums']["call_recurrence"],"starts_at": string,"status": Database["public"]['Enums']["call_status"],"updated_at": string
+                    "created_at": string,"token_hash": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "couple_id": string,"created_at"?: string,"created_by"?: string,"duration_min": number,"id"?: string,"recurrence"?: Database["public"]['Enums']["call_recurrence"],"starts_at": string,"status"?: Database["public"]['Enums']["call_status"],"updated_at"?: string
+                    "created_at"?: string,"token_hash": string,"user_id": string
                   }
                   Update: {
-                    "couple_id"?: string,"created_at"?: string,"created_by"?: string,"duration_min"?: number,"id"?: string,"recurrence"?: Database["public"]['Enums']["call_recurrence"],"starts_at"?: string,"status"?: Database["public"]['Enums']["call_status"],"updated_at"?: string
+                    "created_at"?: string,"token_hash"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"calls": {
+                  Row: {
+                    "couple_id": string,"created_at": string,"created_by": string,"duration_min": number,"id": string,"recurrence": Database["public"]['Enums']["call_recurrence"],"starts_at": string,"status": Database["public"]['Enums']["call_status"],"time_zone": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "couple_id": string,"created_at"?: string,"created_by"?: string,"duration_min": number,"id"?: string,"recurrence"?: Database["public"]['Enums']["call_recurrence"],"starts_at": string,"status"?: Database["public"]['Enums']["call_status"],"time_zone": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "couple_id"?: string,"created_at"?: string,"created_by"?: string,"duration_min"?: number,"id"?: string,"recurrence"?: Database["public"]['Enums']["call_recurrence"],"starts_at"?: string,"status"?: Database["public"]['Enums']["call_status"],"time_zone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -145,7 +159,12 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "clear_availability":
+            "calendar_feed":
+{ Args: { "feed_token": string }; Returns: {
+              "created_at": string,"duration_min": number,"id": string,"owner_name": string,"partner_name": string,"recurrence": Database["public"]['Enums']["call_recurrence"],"starts_at": string,"status": Database["public"]['Enums']["call_status"],"time_zone": string,"updated_at": string
+            }[]
+                           },
+"clear_availability":
 { Args: { "change_input": Json,"change_source": Database["public"]['Enums']["change_source"],"from_date": string,"scope": string,"to_date": string }; Returns: number
                            },
 "create_couple":
@@ -165,12 +184,53 @@ isOneToOne: false
 "redeem_invite":
 { Args: { "invite_code": string }; Returns: string
                            },
+"regenerate_calendar_token":
+{ Args: { "change_source": Database["public"]['Enums']["change_source"] }; Returns: string
+                           },
 "replace_day_overrides":
 { Args: { "change_input": Json,"change_source": Database["public"]['Enums']["change_source"],"day": string,"overrides": Json }; Returns: number
                            },
 "replace_weekly_rules":
 { Args: { "change_input": Json,"change_source": Database["public"]['Enums']["change_source"],"rules": Json }; Returns: number
-                           }
+                           },
+"schedule_call":
+{ Args: { "change_input": Json,"change_source": Database["public"]['Enums']["change_source"],"duration_min": number,"recurrence": Database["public"]['Enums']["call_recurrence"],"starts_at": string,"time_zone": string }; Returns: {
+              "couple_id": string,
+"created_at": string,
+"created_by": string,
+"duration_min": number,
+"id": string,
+"recurrence": Database["public"]['Enums']["call_recurrence"],
+"starts_at": string,
+"status": Database["public"]['Enums']["call_status"],
+"time_zone": string,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "calls"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"update_call":
+{ Args: { "action": string,"call_id": string,"change_input": Json,"change_source": Database["public"]['Enums']["change_source"],"new_duration_min"?: number,"new_recurrence"?: Database["public"]['Enums']["call_recurrence"],"new_starts_at"?: string,"new_status"?: Database["public"]['Enums']["call_status"],"new_time_zone"?: string }; Returns: {
+              "couple_id": string,
+"created_at": string,
+"created_by": string,
+"duration_min": number,
+"id": string,
+"recurrence": Database["public"]['Enums']["call_recurrence"],
+"starts_at": string,
+"status": Database["public"]['Enums']["call_status"],
+"time_zone": string,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "calls"
+        isOneToOne: true
+        isSetofReturn: false
+      } }
           }
           Enums: {
             "availability_status": "busy"|"sleep"|"free","call_recurrence": "none"|"weekly","call_status": "scheduled"|"cancelled","change_source": "ui"|"assistant"

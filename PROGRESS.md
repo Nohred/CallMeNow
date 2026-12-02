@@ -13,10 +13,19 @@ Plan: ~/.claude/plans/pasted-content-id-d68d-finish-curried-platypus-of-508328fd
   unsaved guard, exceptions, partner week on my clock). Nav now has Home / My week / Calls / Settings.
 - E2E fixtures: `setupCouple`, `seedWeek`, `sql` in e2e/helpers.ts; seed.sql has per-spec emails.
 
+- C: Home shows real data (both weeks + exceptions, 14 days, This week / Next week, Your time / partner's time),
+  "Next shared time" (findCommonFreeSlots, ≥30 min, both clocks, Book), banner only when both free now,
+  empty state names who still has to paint.
+- D: migration `20261203120000_calls_and_calendar.sql` (calls.time_zone, schedule_call, update_call,
+  calendar_feeds, regenerate_calendar_token, calendar_feed) + pgTAP `calls.test.sql`; domain
+  `src/domain/calls/` (occurrences with DST, scheduleCall/rescheduleCall/cancelCall/listUpcomingCalls,
+  getCalendarFeed/regenerateCalendarFeed, ics builder + validator); booking sheet; `/calls`;
+  `/calls/[id]/ics`; `/api/calendar/<token>.ics`; Settings "Calendar subscription".
+- E2E: week.spec.ts, couple.spec.ts (two users end to end) pass at 390 and 1280; full suite 29/29.
+
 ## Next
-1. `e2e/week.spec.ts`: last runs failed only on console errors = 404 from the nav prefetching `/calls`
-   (doesn't exist yet). Goes away once milestone D adds `/calls`. Re-run both projects.
-2. Milestone C (Home with real data), D (calls, ics, feed), E (PWA), docs, push + deploy.
+1. Milestone E (PWA: manifest, icons, iOS meta, service worker, install hint, CSP check).
+2. Docs (CLAUDE.md decisions, SPEC.md v1 done, README), full run, then push + deploy (needs the user).
 
 ## Open questions / waiting for the user
 - Approve applying the new migrations to the hosted Supabase project (`supabase db push`).
