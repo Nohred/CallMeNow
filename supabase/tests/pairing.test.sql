@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(38);
+select plan(39);
 
 -- Ana starts a couple and invites Ben. Cat has her own couple. Dan stays single.
 insert into private.allowed_emails (email) values
@@ -38,6 +38,12 @@ select lives_ok(
   $$ insert into auth.users (id, email, encrypted_password)
      values ('00000000-0000-0000-0000-00000000000e', 'Eve@Example.TEST', 'attacker-known-hash') $$,
   'allowlist matching ignores case'
+);
+
+select ok(
+  (select encrypted_password <> 'attacker-known-hash' and encrypted_password like '$2%'
+   from auth.users where id = '00000000-0000-0000-0000-00000000000e'),
+  'a password sent at sign-up is replaced with a random one right away'
 );
 
 update auth.users set email_confirmed_at = now() where id = '00000000-0000-0000-0000-00000000000e';
