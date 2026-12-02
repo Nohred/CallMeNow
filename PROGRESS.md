@@ -33,7 +33,10 @@ Plan: ~/.claude/plans/pasted-content-id-d68d-finish-curried-platypus-of-508328fd
 - Richer Home: couple name, greeting, day part, at-a-glance tiles, coming up, requests panel + nav badge.
 - Migration `20261204090000_call_requests.sql` + pgTAP `requests.test.sql`; e2e `request.spec.ts`.
 
+## Deployed (2 Dec 2026)
+- RESEND_API_KEY (send-only, mail.nohred.com) set on Vercel; migration 20261204090000_call_requests applied;
+  commit 8acd220 live on callmenow.nohred.com.
+
 ## Next (needs the user)
-1. Resend: create a send-only key and set `RESEND_API_KEY` on Vercel (Production + Preview).
-2. Apply `20261204090000_call_requests.sql` to the hosted project, then push main and watch the deploy.
-3. Try a real request between both phones (email arrives, Accept books the call).
+1. Try a real request between both phones: the email arrives, Accept books the call, the asker gets the answer email.
+2. Optional: set a couple name in Settings.
