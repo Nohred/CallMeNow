@@ -504,5 +504,35 @@
       // and column/key alignment. Set to "null" to emit raw, unformatted SQL.
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
     }
+  },
+
+  // Production (hosted) overrides, applied by `supabase config push` to this ref.
+  // Everything else (6-digit OTP, 15 min expiry, confirmations on, code-only email
+  // templates) comes from the shared settings above. SMTP is deliberately NOT
+  // declared here: it is set in the dashboard (Resend), and config push leaves
+  // undeclared properties alone. Never add an smtp block without the Resend key
+  // in env(), or a push would overwrite it.
+  "remotes": {
+    "production": {
+      "project_id": "mibmqbanpgvkawoijrpr",
+      "auth": {
+        "site_url": "https://callmenow.nohred.com",
+        "additional_redirect_urls": [
+          "https://callmenow.nohred.com/**",
+          "https://callmenow-*-nohred-s-org.vercel.app/**"
+        ],
+        "rate_limit": {
+          // Custom SMTP (Resend) is on in production, so more than 2 codes per hour.
+          "email_sent": 30
+        },
+        "email": {
+          // At most one code per minute per address in production.
+          "max_frequency": "60s"
+        }
+      },
+      // Keep the hosted defaults instead of the local ones.
+      "db": { "pooler": { "default_pool_size": 15, "max_client_conn": 200 } },
+      "storage": { "vector": { "enabled": false } }
+    }
   }
 }
