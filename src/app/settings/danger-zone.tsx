@@ -34,7 +34,7 @@ export function DeleteAccount() {
 
   return (
     <form action={deleteAction} className="space-y-4" noValidate>
-      <p className="rounded-lg bg-destructive/8 px-4 py-3 text-[0.9375rem] leading-relaxed" data-testid="delete-preview">
+      <p className="rounded-control bg-destructive/8 px-4 py-3 text-[0.9375rem] leading-relaxed" data-testid="delete-preview">
         {preview.message} This can’t be undone.
       </p>
       <Field label="Type delete to confirm" error={result.fieldErrors?.confirm}>

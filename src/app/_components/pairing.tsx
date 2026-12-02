@@ -80,8 +80,8 @@ function InviteCode({ invite, timeZone }: { invite: InviteData; timeZone: string
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg bg-background px-4 py-4 ring-1 ring-inset ring-border">
-        <p className="text-xs font-medium tracking-wide text-ink-muted uppercase">Invite code</p>
+      <div className="rounded-control bg-both-50 px-4 py-4 ring-1 ring-inset ring-both-100">
+        <p className="text-sm font-semibold text-both-700">Invite code</p>
         <p
           data-testid="invite-code"
           className="mt-1.5 font-mono text-[1.125rem] leading-snug font-semibold tracking-[0.02em] break-words select-all"

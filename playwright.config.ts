@@ -25,6 +25,12 @@ export default defineConfig({
         hasTouch: true,
       },
     },
+    {
+      name: "desktop-1280",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 } },
+      // The pairing flow uses the two allowlisted test accounts, so it runs once (in mobile-390).
+      testIgnore: /pairing\.spec\.ts/,
+    },
   ],
   webServer: {
     // Production build: the same headers and CSP that Vercel will serve.
@@ -32,5 +38,7 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
+    // Serves /design-preview (sample heatmap weeks) in the test build.
+    env: { CALLMENOW_DESIGN_PREVIEW: "1" },
   },
 });

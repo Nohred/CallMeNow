@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { clearMailbox, collectErrors, deleteUsers, expectNoHorizontalScroll, mailCount, signIn } from "./helpers";
+import { clearMailbox, collectErrors, deleteUsers, expectNoHorizontalScroll, mailCount, signIn, snapBoth } from "./helpers";
 
 /*
  * Phase 2 end to end: closed sign-up, code sign-in, profile with time zone,
@@ -68,6 +68,7 @@ test("two people sign in, pair up with a one-time code, and can delete their acc
   const code = (await ana.getByTestId("invite-code").textContent())!.trim();
   expect(code).toMatch(/^[0-9A-Z]{5}(-[0-9A-Z]{5}){3}-[0-9A-Z]{6}$/);
   await expectNoHorizontalScroll(ana);
+  await snapBoth(ana, "welcome-invite");
 
   // ── Ben: sign in, set up, try a wrong code, then join ──
   await signIn(ben, BEN);
@@ -92,7 +93,9 @@ test("two people sign in, pair up with a one-time code, and can delete their acc
   await expect(ben.getByRole("heading", { name: "You and Ana" })).toBeVisible();
   // Never a hand-written offset: 7 h in winter, 8 h in summer.
   await expect(ben.getByTestId("time-difference")).toHaveText(/^Ana is (7|8) hours behind you\.$/);
+  await expect(ben.getByRole("heading", { name: "Your week is still a blank page" })).toBeVisible();
   await expectNoHorizontalScroll(ben);
+  await snapBoth(ben, "home-empty");
 
   // ── Ana's waiting page notices on its own ──
   await expect(ana).toHaveURL(/\/home$/, { timeout: 20_000 });
@@ -102,8 +105,9 @@ test("two people sign in, pair up with a one-time code, and can delete their acc
   // ── Settings show the partner ──
   await ben.goto("/settings");
   await expect(ben.getByTestId("partner")).toContainText("Ana");
-  await expect(ben.getByTestId("partner")).toContainText("America/Mexico City");
+  await expect(ben.getByTestId("partner")).toContainText("Mexico");
   await expectNoHorizontalScroll(ben);
+  await snapBoth(ben, "settings");
 
   // ── Ben deletes his account: preview first (dry run), then confirm ──
   await ben.getByRole("button", { name: "Delete my account…" }).click();

@@ -78,3 +78,20 @@ export function collectErrors(page: Page): string[] {
   page.on("pageerror", (err) => errors.push(err.message));
   return errors;
 }
+
+/**
+ * Full-page screenshots for design review, at 390 px and 1280 px, saved to
+ * e2e/screenshots/ (git-ignored). The page goes back to its own viewport after.
+ */
+export async function snapBoth(page: Page, name: string) {
+  const original = page.viewportSize();
+  for (const [width, height] of [
+    [390, 844],
+    [1280, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: `e2e/screenshots/${name}-${width}.png`, fullPage: true, animations: "disabled" });
+  }
+  if (original) await page.setViewportSize(original);
+}

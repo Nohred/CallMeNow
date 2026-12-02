@@ -3,7 +3,7 @@
 import { cn } from "cn";
 import { useId } from "react";
 import { useFormStatus } from "react-dom";
-import { buttonClass, inputClass, type ButtonTone } from "./styles";
+import { buttonClass, inputClass, surfaceClass, type ButtonTone } from "./styles";
 
 export { buttonClass, inputClass };
 
@@ -27,7 +27,7 @@ export function Field({
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium">
+      <label htmlFor={id} className="block text-sm font-semibold">
         {label}
       </label>
       {children({ id, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy })}
@@ -74,7 +74,7 @@ export function FormMessage({ status, message }: { status: "idle" | "success" | 
       role={status === "error" ? "alert" : "status"}
       className={cn(
         "min-h-0 text-sm empty:hidden",
-        status === "error" ? "font-medium text-destructive" : "text-both",
+        status === "error" ? "font-medium text-destructive" : "font-medium text-both-700",
       )}
     >
       {status === "idle" ? "" : (message ?? "")}
@@ -94,14 +94,14 @@ export function Panel({
   return (
     <section
       aria-labelledby={id}
-      className={cn("rounded-xl bg-card p-5 ring-1 ring-foreground/[0.07]", className)}
+      className={cn(surfaceClass, "p-5 shadow-rest sm:p-7", className)}
       {...props}
     >
-      <h2 id={id} className="text-lg font-semibold tracking-[-0.01em]">
+      <h2 id={id} className="text-[1.1875rem] leading-snug font-bold tracking-[-0.01em]">
         {title}
       </h2>
-      {description && <div className="mt-1 text-[0.9375rem] leading-relaxed text-ink-muted">{description}</div>}
-      <div className="mt-4">{children}</div>
+      {description && <div className="mt-1 max-w-[65ch] text-[0.9375rem] leading-relaxed text-ink-muted">{description}</div>}
+      <div className="mt-5">{children}</div>
     </section>
   );
 }

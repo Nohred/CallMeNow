@@ -3,11 +3,13 @@ import { commonFreeIntervals } from "@/domain/time/overlap";
 import type { Interval } from "@/domain/time/intervals";
 import { WEEKDAYS } from "@/domain/time/local";
 import type { PersonSchedule } from "@/domain/schemas";
+import { MascotBadge } from "@/components/illustrations";
+import type { MascotKind } from "@/lib/mascot";
 
 /*
  * Illustration for the placeholder home page. It is computed with the real
  * time zone core (no hand-written offsets): both people awake 07:00–23:00 on
- * their own clocks, on a fixed winter Monday, drawn on the Mexico City clock.
+ * their own clocks, on a fixed winter Monday, drawn on the clock in Mexico.
  */
 
 const EXAMPLE_DATE = "2027-01-11";
@@ -27,8 +29,8 @@ const toBar = (i: Interval) => ({
 });
 
 const rows = [
-  { key: "mx", label: "Mexico City", color: "bg-marigold", intervals: expandScheduleToUtc(mexico, day) },
-  { key: "nl", label: "Amsterdam", color: "bg-delft", intervals: expandScheduleToUtc(amsterdam, day) },
+  { key: "mx", label: "Mexico", mascot: "dino" as MascotKind, intervals: expandScheduleToUtc(mexico, day) },
+  { key: "nl", label: "Netherlands", mascot: "fish" as MascotKind, intervals: expandScheduleToUtc(amsterdam, day) },
 ];
 const both = commonFreeIntervals(mexico, amsterdam, day, 30)[0];
 
@@ -45,14 +47,14 @@ export function DayBars() {
   const nlSpan = span(both, amsterdam.timeZone);
 
   return (
-    <figure className="mt-9">
-      <div aria-hidden="true" className="grid grid-cols-[5.5rem_1fr] items-center gap-x-3 gap-y-2.5">
+    <figure>
+      <div aria-hidden="true" className="grid grid-cols-[7.25rem_1fr] items-center gap-x-3 gap-y-3">
         {rows.map((row) => (
-          <Row key={row.key} label={row.label}>
+          <Row key={row.key} label={row.label} mascot={row.mascot}>
             {row.intervals.map((i) => (
               <span
                 key={i.start}
-                className={`absolute inset-y-0 rounded-[3px] ${row.color}`}
+                className="absolute inset-y-0 rounded-cell bg-primary/25"
                 style={{ left: `${toBar(i).left}%`, width: `${toBar(i).width}%` }}
               />
             ))}
@@ -61,7 +63,7 @@ export function DayBars() {
 
         <Row label="Both" strong>
           <span
-            className="overlap-reveal absolute inset-y-0 rounded-[3px] bg-both"
+            className="overlap-reveal absolute inset-y-0 rounded-cell bg-both-500 ring-1 ring-inset ring-both-700/45"
             style={{ left: `${toBar(both).left}%`, width: `${toBar(both).width}%` }}
           />
         </Row>
@@ -80,21 +82,34 @@ export function DayBars() {
         </div>
       </div>
 
-      <figcaption className="mt-5 max-w-[30rem] text-[0.9375rem] leading-relaxed text-ink-muted">
+      <figcaption className="mt-6 max-w-[34rem] text-[0.9375rem] leading-relaxed text-ink-muted">
         If you are both awake from 07:00 to 23:00, on a winter weekday you share{" "}
-        <strong className="font-sans font-semibold text-foreground tabular-nums">{mxSpan}</strong> in Mexico City,
-        which is <strong className="font-sans font-semibold text-foreground tabular-nums">{nlSpan}</strong> in
-        Amsterdam. When the Netherlands moves to summer time, CallMeNow shifts it for you.
+        <strong className="font-sans font-semibold text-foreground tabular-nums">{mxSpan}</strong> in Mexico,
+        which is <strong className="font-sans font-semibold text-foreground tabular-nums">{nlSpan}</strong> in the
+        Netherlands. When the Netherlands moves to summer time, CallMeNow shifts it for you.
       </figcaption>
     </figure>
   );
 }
 
-function Row({ label, strong, children }: { label: string; strong?: boolean; children: React.ReactNode }) {
+function Row({
+  label,
+  strong,
+  mascot,
+  children,
+}: {
+  label: string;
+  strong?: boolean;
+  mascot?: MascotKind;
+  children: React.ReactNode;
+}) {
   return (
     <>
-      <span className={`text-sm ${strong ? "font-semibold text-foreground" : "text-ink-muted"}`}>{label}</span>
-      <div className="relative h-5 rounded-[3px] bg-[repeating-linear-gradient(90deg,var(--rule)_0_1px,transparent_1px_calc(100%/24))] bg-white/70 ring-1 ring-inset ring-[var(--rule)]">
+      <span className={`flex items-center gap-2 text-sm ${strong ? "font-bold text-both-700" : "font-medium text-ink-muted"}`}>
+        {mascot ? <MascotBadge kind={mascot} size={26} /> : <span className="size-[26px]" />}
+        {label}
+      </span>
+      <div className="relative h-6 rounded-cell bg-[repeating-linear-gradient(90deg,var(--rule)_0_1px,transparent_1px_calc(100%/24))] bg-background ring-1 ring-inset ring-rule">
         {children}
       </div>
     </>

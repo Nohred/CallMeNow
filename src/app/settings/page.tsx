@@ -7,7 +7,11 @@ import { buttonClass } from "@/app/_components/styles";
 import { InvitePanel } from "@/app/_components/pairing";
 import { PrivateNav } from "@/app/_components/private-nav";
 import { ProfileForm } from "@/app/_components/profile-form";
+import { PageShell, PageTitle } from "@/app/_components/shell";
 import { PanelSkeleton } from "@/app/_components/skeleton";
+import { MascotBadge } from "@/components/illustrations";
+import { mascotsFor } from "@/lib/mascot";
+import { placeFor } from "@/lib/place";
 import { listTimeZones } from "@/lib/time-zones";
 import { DeleteAccount, SignOutButton } from "./danger-zone";
 
@@ -15,23 +19,20 @@ export const metadata: Metadata = { title: "Settings · CallMeNow" };
 
 export default function SettingsPage() {
   return (
-    <>
-      <PrivateNav current="settings" />
-      <section className="pt-5">
-        <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.02em]">Settings</h1>
-        <div className="mt-6 space-y-4">
-          <Suspense fallback={<PanelSkeleton count={3} />}>
-            <Settings />
-          </Suspense>
-          <Panel title="Account" description="CallMeNow keeps only your name, email, time zone and schedule.">
-            <div className="space-y-3">
-              <SignOutButton />
-              <DeleteAccount />
-            </div>
-          </Panel>
-        </div>
-      </section>
-    </>
+    <PageShell homeHref="/home" nav={<PrivateNav current="settings" />}>
+      <PageTitle title="Settings" />
+      <div className="space-y-4">
+        <Suspense fallback={<PanelSkeleton count={3} />}>
+          <Settings />
+        </Suspense>
+        <Panel title="Account" description="CallMeNow keeps only your name, email, time zone and schedule.">
+          <div className="space-y-3">
+            <SignOutButton />
+            <DeleteAccount />
+          </div>
+        </Panel>
+      </div>
+    </PageShell>
   );
 }
 
@@ -44,10 +45,13 @@ async function Settings() {
       </Panel>
       <Panel title="Your partner">
         {pairing === "paired" && partner ? (
-          <p className="text-[0.9375rem]" data-testid="partner">
-            <strong className="font-semibold">{partner.displayName}</strong>
-            <span className="text-ink-muted"> · {partner.timeZone.replace(/_/g, " ")}</span>
-          </p>
+          <div className="flex items-center gap-3">
+            <MascotBadge kind={mascotsFor(me.timeZone, partner.timeZone).partner} size={40} className="bg-both-50" />
+            <p className="text-[0.9375rem]" data-testid="partner">
+              <strong className="font-semibold">{partner.displayName}</strong>
+              <span className="text-ink-muted"> · {placeFor(partner.timeZone)}</span>
+            </p>
+          </div>
         ) : pairing === "waiting_for_partner" ? (
           <InvitePanel pairing={pairing} timeZone={me.timeZone} activeUntil={pendingInviteExpiresAt} />
         ) : (

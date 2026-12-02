@@ -43,3 +43,13 @@ Changes from the original plan, so later phases don't re-litigate them.
 - **Deleting an account** previews with `dryRun`, then requires typing "delete". A couple left empty is removed; the partner keeps their data and goes back to "waiting for partner".
 - **E2E** signs in through Mailpit and cleans up test users with the local secret key (test process only). `pnpm db:types` regenerates `database.types.ts`.
 - `replace_weekly_rules` RPC already exists (atomic replace + change_log) for phase 3's `setWeeklyAvailability`.
+
+## Decisions & deviations (redesign: "Reef & Shore")
+- **Tokens live in `src/app/globals.css`** (`@theme`): colors (`surface`, `ink`, `ink-muted`, `both-50/100/500/700`, `booked`, `busy`, `asleep`, decorative `coral`/`dino-*`/`sand`/`kelp`/`wave-*`), radii (`cell` 6, `control` 12, `surface` 20) and two shadows (`shadow-rest`, `shadow-float`). No hex values in components. Teal always means "both free"; coral (the clownfish) is decorative only.
+- **Font:** Plus Jakarta Sans via `next/font/google` (self-hosted; CSP unchanged).
+- **Places are countries, never cities:** `placeFor()` / `inPlace()` in `src/lib/place.ts` ("Mexico", "in the Netherlands").
+- **Mascots by time zone** (`src/lib/mascot.ts`): `America/*` → dinosaur, others → clownfish; if both match, the partner gets the other one. Art is original inline SVG in `src/components/illustrations/`, always `aria-hidden`, outside data. Ambient motion is opt-in (`prefers-reduced-motion: no-preference`); under reduce, transitions are off too.
+- **Heatmap** (`src/app/_components/heatmap/`): `model.ts` only buckets domain output (labeled UTC intervals) into local hours with `localToInstant`; spring-forward hours are `skipped`, fall-back hours `repeated`. Home shows `HeatmapEmptyState` until phase 3 passes real intervals to `<Heatmap>`.
+- **`/design-preview`** renders the heatmap with sample weeks (`heatmap/fixtures.ts`); it 404s unless `CALLMENOW_DESIGN_PREVIEW=1` (set in Playwright's webServer and `.env.local`, never on Vercel).
+- **Layout:** pages use `PageShell` (wave header + optional hero) from `src/app/_components/shell.tsx`; the shore footer is in the root layout. Private pages pass `homeHref="/home"` and the logo link doesn't prefetch (a proxy redirect to `http://` trips `upgrade-insecure-requests` in the local prod build).
+- **E2E:** projects `mobile-390` and `desktop-1280` (pairing spec runs in mobile only: shared test accounts). Review screenshots go to `e2e/screenshots/` (git-ignored).

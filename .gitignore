@@ -52,3 +52,6 @@ next-env.d.ts
 
 # playwright MCP scratch output
 /.playwright-mcp/
+
+# design review screenshots
+/e2e/screenshots/

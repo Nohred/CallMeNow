@@ -2,167 +2,278 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
-
+/*
+ * CallMeNow "Reef & Shore" design tokens. Components use these utilities
+ * (bg-surface, text-ink-muted, bg-both-500, rounded-surface, shadow-float…),
+ * never raw hex values. Teal always means "both free"; coral is decorative
+ * only (the clownfish) and never carries meaning.
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-marigold: var(--marigold);
-  --color-delft: var(--delft);
-  --color-both: var(--both);
-  --color-ink-muted: var(--ink-muted);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-schibsted);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
-  --font-heading: var(--font-schibsted);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
+
+  /* Base */
+  --color-background: var(--sea-foam);
+  --color-foreground: var(--ink);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-rule: var(--rule);
+
+  /* Meaning */
+  --color-both-50: var(--both-50);
+  --color-both-100: var(--both-100);
+  --color-both-500: var(--both-500);
+  --color-both-700: var(--both-700);
+  --color-booked: var(--booked);
+  --color-one-free-ring: var(--one-free-ring);
+  --color-busy: var(--busy);
+  --color-asleep: var(--asleep);
+
+  /* Decoration */
+  --color-wave-1: var(--wave-1);
+  --color-wave-2: var(--wave-2);
+  --color-wave-3: var(--wave-3);
+  --color-wave-text: var(--wave-text);
+  --color-coral: var(--coral);
+  --color-coral-deep: var(--coral-deep);
+  --color-dino-green: var(--dino-green);
+  --color-dino-lilac: var(--dino-lilac);
+  --color-sand: var(--sand);
+  --color-sand-deep: var(--sand-deep);
+  --color-kelp: var(--kelp);
+  --color-outline: var(--outline);
+  --color-blush: var(--blush);
+
+  /* shadcn mapping */
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Radii by hierarchy: cells < controls < surfaces */
+  --radius-cell: 6px;
+  --radius-control: 12px;
+  --radius-surface: 20px;
+  --radius-pill: 999px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+
+  /* Two depths only, tinted with the primary blue */
+  --shadow-rest: 0 1px 2px rgb(15 37 64 / 0.05), 0 2px 8px rgb(15 37 64 / 0.04);
+  --shadow-float: 0 10px 30px -8px rgb(30 78 140 / 0.18), 0 2px 6px rgb(15 37 64 / 0.06);
+
+  --ease-tide: cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
 :root {
-  /* CallMeNow palette: marigold (Mexico), Delft blue (Netherlands), and the
-     green you get where the two overlap. Light only for now. */
-  --paper: #f3f5f9;
-  --ink: #16203a;
-  --ink-muted: #5b6680;
-  --rule: #d9deea;
-  --marigold: #f0a81c;
-  --delft: #2b5fb4;
-  --both: #2f8a5b;
-
   color-scheme: light;
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --card: #ffffff;
-  --card-foreground: var(--ink);
-  --popover: #ffffff;
-  --popover-foreground: var(--ink);
-  --primary: var(--delft);
-  --primary-foreground: #ffffff;
-  --secondary: #e4e9f2;
-  --secondary-foreground: var(--ink);
-  --muted: #e4e9f2;
-  --muted-foreground: var(--ink-muted);
-  --accent: #e4e9f2;
-  --accent-foreground: var(--ink);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: var(--rule);
-  --input: var(--rule);
-  --ring: var(--delft);
-  --chart-1: var(--marigold);
-  --chart-2: var(--delft);
-  --chart-3: var(--both);
-  --chart-4: var(--ink-muted);
-  --chart-5: var(--ink);
-  --radius: 0.5rem;
-  --sidebar: var(--paper);
-  --sidebar-foreground: var(--ink);
-  --sidebar-primary: var(--delft);
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e4e9f2;
-  --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: var(--rule);
-  --sidebar-ring: var(--delft);
-}
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sea-foam: #f4f7fa;
+  --surface: #ffffff;
+  --ink: #0f2540;
+  --ink-muted: #5a6b80;
+  --rule: #dce4ec;
+  --primary-blue: #1e4e8c;
+
+  --both-50: #e0f2f1;
+  --both-100: #c3ebe6;
+  --both-500: #14b8a6;
+  --both-700: #0f766e;
+  --booked: #6d5bd0;
+  --one-free-ring: #7890a8;
+  --busy: #e6ecf2;
+  --asleep: #d5dee8;
+
+  --wave-1: #e4f2f8;
+  --wave-2: #cfe9f3;
+  --wave-3: #bfe6e1;
+  --wave-text: #44566b;
+  --coral: #ff8a4c;
+  --coral-deep: #f2733a;
+  --dino-green: #7bc8a4;
+  --dino-lilac: #b9a7f5;
+  --sand: #f6eddf;
+  --sand-deep: #ecdcc2;
+  --kelp: #8fcfb4;
+  --outline: #1c3354;
+  --blush: #ffb3ab;
+
+  --background: var(--sea-foam);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--primary-blue);
+  --primary-foreground: #ffffff;
+  --secondary: #e8eef5;
+  --secondary-foreground: var(--ink);
+  --muted: #e8eef5;
+  --muted-foreground: var(--ink-muted);
+  --accent: #e8eef5;
+  --accent-foreground: var(--ink);
+  --destructive: #c0352b;
+  --border: var(--rule);
+  --input: #cbd6e2;
+  --ring: var(--primary-blue);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 0.96875rem;
+    line-height: 1.55;
   }
 }
 
+/* Reduced motion: no transitions either (ambient animations are opt-in below). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@utility bg-hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgb(15 37 64 / 0.07) 0 1.5px,
+    transparent 1.5px 6px
+  );
+}
+
 @layer components {
-  /* One orchestrated moment: the shared window draws in once on load. */
-  .overlap-reveal {
-    transform-origin: left center;
-    animation: overlap-reveal 900ms cubic-bezier(0.2, 0.7, 0.1, 1) 250ms both;
-  }
-
-  @keyframes overlap-reveal {
-    from {
-      transform: scaleX(0);
+  /* ── Ambient motion. Opt-in: nothing moves under prefers-reduced-motion. ── */
+  @media (prefers-reduced-motion: no-preference) {
+    .anim-swim {
+      animation: swim var(--swim-duration, 26s) linear var(--swim-delay, 0s) infinite;
     }
-    to {
-      transform: scaleX(1);
+    .anim-swim-back {
+      animation: swim-back var(--swim-duration, 30s) linear var(--swim-delay, 0s) infinite;
     }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
+    .anim-bob {
+      animation: bob 2.8s ease-in-out infinite;
+    }
+    .anim-tail {
+      transform-box: fill-box;
+      transform-origin: right center;
+      animation: tail 0.9s ease-in-out infinite alternate;
+    }
+    .anim-bubble {
+      transform-box: fill-box;
+      animation: bubble-rise var(--bubble-duration, 7s) ease-in var(--bubble-delay, 0s) infinite;
+    }
+    .anim-sway {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: sway 5.5s ease-in-out var(--sway-delay, 0s) infinite alternate;
+    }
+    .anim-stroll {
+      animation: stroll 16s ease-in-out infinite;
+    }
+    .anim-step {
+      animation: bob 0.7s ease-in-out infinite;
+    }
+    .anim-breathe {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: breathe 4s ease-in-out infinite;
+    }
+    .anim-pulse-soft {
+      animation: pulse-soft 2.4s ease-in-out infinite;
+    }
+    .anim-fill {
+      animation: fill-in 520ms var(--ease-tide) both;
+      animation-delay: calc(var(--fill-order, 0) * 18ms + 120ms);
+    }
+    .anim-rise {
+      animation: rise 420ms var(--ease-tide) both;
+    }
+    /* The landing page's one orchestrated moment: the shared window draws in. */
     .overlap-reveal {
-      animation: none;
+      transform-origin: left center;
+      animation: overlap-reveal 900ms var(--ease-tide) 250ms both;
     }
+  }
+
+  /* Each fish sits at its own spot in a full-width layer; the layer travels a
+     full width either way, so every fish crosses the whole lane. */
+  @keyframes swim {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+  @keyframes swim-back {
+    from { transform: translateX(100%); }
+    to { transform: translateX(-100%); }
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+  @keyframes tail {
+    from { transform: rotate(-9deg); }
+    to { transform: rotate(9deg); }
+  }
+  @keyframes bubble-rise {
+    0% { transform: translateY(0); opacity: 0; }
+    15% { opacity: 0.9; }
+    100% { transform: translateY(-26px); opacity: 0; }
+  }
+  @keyframes sway {
+    from { transform: rotate(-3deg); }
+    to { transform: rotate(3deg); }
+  }
+  @keyframes stroll {
+    0%, 100% { transform: translateX(0) scaleX(1); }
+    45% { transform: translateX(-56px) scaleX(1); }
+    50% { transform: translateX(-56px) scaleX(-1); }
+    95% { transform: translateX(0) scaleX(-1); }
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(1.025); }
+  }
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 0.55; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-3px); }
+  }
+  @keyframes fill-in {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes overlap-reveal {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 }
