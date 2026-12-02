@@ -1,0 +1,30 @@
+import "server-only";
+import { createContext, type DomainContext } from "@/domain/context";
+import { SupabaseAccountStore } from "@/lib/supabase/account-store";
+import { createClient } from "@/lib/supabase/server";
+
+/*
+ * Data access layer for auth. Every Server Component and Server Action that
+ * touches user data gets its context from here, so it re-checks the session on
+ * the server (the proxy's redirects are only an optimistic first filter).
+ */
+
+/** The verified user id from the session JWT, or null when signed out. */
+export async function getUserId(): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  if (error || !data?.claims.sub) return null;
+  return data.claims.sub;
+}
+
+/** Domain context bound to the signed-in user's own session (RLS applies). */
+export async function getDomainContext(source: DomainContext["source"] = "ui"): Promise<DomainContext> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  const userId = !error && data?.claims.sub ? data.claims.sub : null;
+  return createContext({
+    userId,
+    source,
+    accounts: userId ? new SupabaseAccountStore(supabase, userId) : undefined,
+  });
+}

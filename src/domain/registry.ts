@@ -2,6 +2,14 @@ import { z } from "zod";
 import type { DomainFunction } from "./define";
 import { expandWeeklyAvailability } from "./time/expand";
 import { findCommonFreeSlots } from "./time/overlap";
+import {
+  createInviteCode,
+  deleteMyAccount,
+  getMyAccount,
+  joinCouple,
+  startCouple,
+  updateMyProfile,
+} from "./account/functions";
 
 /**
  * Every domain function the app exposes. The UI and Server Actions call them
@@ -12,7 +20,16 @@ import { findCommonFreeSlots } from "./time/overlap";
  * addAvailabilityOverride, clearAvailability, scheduleCall, rescheduleCall,
  * cancelCall; plus the read function listUpcomingCalls.
  */
-export const domainRegistry = [expandWeeklyAvailability, findCommonFreeSlots] as const;
+export const domainRegistry = [
+  expandWeeklyAvailability,
+  findCommonFreeSlots,
+  getMyAccount,
+  updateMyProfile,
+  startCouple,
+  createInviteCode,
+  joinCouple,
+  deleteMyAccount,
+] as const;
 
 export type DomainFunctionName = (typeof domainRegistry)[number]["name"];
 

@@ -32,7 +32,26 @@ export async function updateSession(request: NextRequest) {
 
   // Do not run code between createServerClient and getClaims(): it validates the
   // JWT and triggers the refresh that keeps users signed in.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = Boolean(data?.claims.sub);
+
+  // Optimistic routing only; pages and actions re-check the session on the server.
+  const path = request.nextUrl.pathname;
+  const target = !signedIn && isPrivatePath(path) ? "/sign-in" : signedIn && SIGNED_OUT_ONLY.has(path) ? "/home" : null;
+  if (target) {
+    const redirect = NextResponse.redirect(new URL(target, request.url));
+    // Keep any refreshed session cookies.
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    redirect.headers.set("Cache-Control", "private, no-store");
+    return redirect;
+  }
 
   return response;
+}
+
+const PRIVATE_PREFIXES = ["/home", "/welcome", "/settings"];
+const SIGNED_OUT_ONLY = new Set(["/", "/sign-in"]);
+
+function isPrivatePath(path: string): boolean {
+  return PRIVATE_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }

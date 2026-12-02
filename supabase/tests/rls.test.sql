@@ -4,9 +4,12 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(30);
+select plan(31);
 
 -- ─── Fixtures (as the postgres superuser, bypassing RLS) ──────────────────────
+
+insert into private.allowed_emails (email) values
+  ('ana@example.test'), ('ben@example.test'), ('cat@example.test'), ('dan@example.test');
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@example.test'),
@@ -211,6 +214,14 @@ select throws_ok(
   '42501',
   null,
   'Cat cannot create an invite for couple 1'
+);
+
+select throws_ok(
+  $$ insert into public.invites (couple_id, code_hash)
+     values ('10000000-0000-0000-0000-000000000002', sha256('x'::bytea)) $$,
+  '42501',
+  null,
+  'invites cannot be inserted directly, even for your own couple (create_invite() only)'
 );
 
 -- ─── As Dan (no couple yet) ──────────────────────────────────────────────────

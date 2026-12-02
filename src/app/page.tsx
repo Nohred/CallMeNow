@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { DayBars } from "./_components/day-bars";
+import { buttonClass } from "./_components/styles";
 
 const COMING = [
-  "Sign in and pair up with a one-time invite code.",
   "Paint your typical week in under two minutes.",
   "See the next 14 days of shared free time, on your own clock.",
   "Book a call that lands in both phone calendars with an alarm.",
@@ -18,6 +19,9 @@ export default function Home() {
           One of you is in Mexico City, the other in Amsterdam. CallMeNow lines up both of your weeks
           and shows when you can talk, in your own time.
         </p>
+        <Link href="/sign-in" className={buttonClass("primary", "mt-7 w-full sm:w-auto")}>
+          Sign in
+        </Link>
         <DayBars />
       </section>
 
