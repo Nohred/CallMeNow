@@ -22,6 +22,8 @@ import { mascotsFor } from "@/lib/mascot";
 export const metadata: Metadata = { title: "Design preview · CallMeNow", robots: { index: false } };
 
 export default function DesignPreviewPage() {
+  // Checked before anything streams, so production answers with a real 404 status.
+  if (process.env.CALLMENOW_DESIGN_PREVIEW !== "1") notFound();
   return (
     <PageShell width="wide">
       <Suspense fallback={<PanelSkeleton />}>
@@ -59,7 +61,6 @@ const call = (date: string, start: string, end: string, zone: string): TimeSpan 
 
 async function Preview() {
   await connection();
-  if (process.env.CALLMENOW_DESIGN_PREVIEW !== "1") notFound();
 
   const MX = sampleMexico.timeZone;
   const winter = "2027-01-11";
