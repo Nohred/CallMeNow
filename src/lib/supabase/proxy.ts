@@ -49,7 +49,7 @@ export async function updateSession(request: NextRequest) {
   return response;
 }
 
-const PRIVATE_PREFIXES = ["/home", "/welcome", "/settings"];
+const PRIVATE_PREFIXES = ["/home", "/week", "/calls", "/welcome", "/settings"];
 const SIGNED_OUT_ONLY = new Set(["/", "/sign-in"]);
 
 function isPrivatePath(path: string): boolean {

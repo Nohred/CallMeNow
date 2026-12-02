@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
 
 /*
  * Helpers for end-to-end tests against the local Supabase stack. Sign-in codes
@@ -94,4 +94,102 @@ export async function snapBoth(page: Page, name: string) {
     await page.screenshot({ path: `e2e/screenshots/${name}-${width}.png`, fullPage: true, animations: "disabled" });
   }
   if (original) await page.setViewportSize(original);
+}
+
+// ─── Couples for feature specs ───────────────────────────────────────────────
+
+/** Runs SQL as the local superuser (test fixtures only; never against the hosted project). */
+export function sql(query: string): string {
+  return execFileSync("docker", ["exec", "-i", "supabase_db_CallMeNow", "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-qAt"], {
+    input: query,
+  }).toString();
+}
+
+async function admin(path: string, init: RequestInit = {}) {
+  const { API_URL, SECRET_KEY } = localStack();
+  const res = await fetch(`${API_URL}${path}`, {
+    ...init,
+    headers: {
+      apikey: SECRET_KEY,
+      Authorization: `Bearer ${SECRET_KEY}`,
+      "Content-Type": "application/json",
+      Prefer: "return=representation",
+      ...init.headers,
+    },
+  });
+  if (!res.ok) throw new Error(`${init.method ?? "GET"} ${path}: ${res.status} ${await res.text()}`);
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+async function userId(email: string): Promise<string> {
+  const { users } = (await admin("/auth/v1/admin/users?per_page=1000")) as { users: Array<{ id: string; email: string }> };
+  const user = users.find((u) => u.email === email);
+  if (!user) throw new Error(`no user ${email}`);
+  return user.id;
+}
+
+export interface Partner {
+  email: string;
+  name: string;
+  timeZone: string;
+  page: Page;
+  id: string;
+}
+
+/**
+ * Two signed-in people already paired (pairing itself is covered by
+ * pairing.spec.ts). Each gets a browser context in their own time zone.
+ * Emails come from seed.sql: `${spec}-a|b-${project}@e2e.test`.
+ */
+export async function setupCouple(
+  browser: Browser,
+  spec: string,
+  project: string,
+  people: { a: { name: string; timeZone: string }; b: { name: string; timeZone: string } },
+): Promise<{ a: Partner; b: Partner; emails: string[]; close: () => Promise<void> }> {
+  const emails = [`${spec}-a-${project}@e2e.test`, `${spec}-b-${project}@e2e.test`];
+  await deleteUsers(emails);
+  const contexts: BrowserContext[] = [];
+  const signedIn: Partner[] = [];
+  for (const [i, who] of [people.a, people.b].entries()) {
+    const context = await browser.newContext({ timezoneId: who.timeZone });
+    contexts.push(context);
+    const page = await context.newPage();
+    await signIn(page, emails[i]!);
+    await expect(page).toHaveURL(/\/welcome$/);
+    signedIn.push({ email: emails[i]!, name: who.name, timeZone: who.timeZone, page, id: await userId(emails[i]!) });
+  }
+  const ids = signedIn.map((p) => `'${p.id}'`).join(", ");
+  sql(`
+    with c as (insert into public.couples (name) values ('${spec}') returning id)
+    update public.profiles set couple_id = (select id from c) where id in (${ids});
+    ${signedIn.map((p) => `update public.profiles set display_name = '${p.name}', timezone = '${p.timeZone}' where id = '${p.id}';`).join("\n")}
+  `);
+  return {
+    a: signedIn[0]!,
+    b: signedIn[1]!,
+    emails,
+    close: async () => {
+      for (const c of contexts) await c.close();
+      await deleteUsers(emails);
+    },
+  };
+}
+
+/** Writes a typical week straight to the database: [weekday 0–6, startHour, endHour, status]. */
+export async function seedWeek(user: Partner, blocks: Array<[number, number, number, "busy" | "sleep" | "free"]>) {
+  await admin(`/rest/v1/availability_rules?user_id=eq.${user.id}`, { method: "DELETE" });
+  const rows = [];
+  for (let d = 0; d < 7; d++) {
+    const day = blocks.filter((b) => b[0] === d).sort((x, y) => x[1] - y[1]);
+    let cursor = 0;
+    for (const [, from, to, status] of day) {
+      if (from > cursor) rows.push({ user_id: user.id, weekday: d, start_min: cursor * 60, end_min: from * 60, status: "free" });
+      rows.push({ user_id: user.id, weekday: d, start_min: from * 60, end_min: to * 60, status });
+      cursor = to;
+    }
+    if (cursor < 24) rows.push({ user_id: user.id, weekday: d, start_min: cursor * 60, end_min: 1440, status: "free" });
+  }
+  await admin("/rest/v1/availability_rules", { method: "POST", body: JSON.stringify(rows) });
 }

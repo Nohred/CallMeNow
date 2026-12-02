@@ -10,15 +10,19 @@ import {
   startCouple,
   updateMyProfile,
 } from "./account/functions";
+import {
+  addAvailabilityOverride,
+  clearAvailability,
+  getMyAvailability,
+  setWeeklyAvailability,
+} from "./availability/functions";
 
 /**
  * Every domain function the app exposes. The UI and Server Actions call them
  * through runDomainFunction(); the future assistant will receive the same list
  * as tool definitions via toToolDefinitions().
  *
- * Planned (later phases, all write functions with dryRun): setWeeklyAvailability,
- * addAvailabilityOverride, clearAvailability, scheduleCall, rescheduleCall,
- * cancelCall; plus the read function listUpcomingCalls.
+ * Write functions all take `dryRun` and return `applied` + `summary`.
  */
 export const domainRegistry = [
   expandWeeklyAvailability,
@@ -29,6 +33,10 @@ export const domainRegistry = [
   createInviteCode,
   joinCouple,
   deleteMyAccount,
+  getMyAvailability,
+  setWeeklyAvailability,
+  addAvailabilityOverride,
+  clearAvailability,
 ] as const;
 
 export type DomainFunctionName = (typeof domainRegistry)[number]["name"];

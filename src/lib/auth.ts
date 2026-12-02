@@ -1,6 +1,7 @@
 import "server-only";
 import { createContext, type DomainContext } from "@/domain/context";
 import { SupabaseAccountStore } from "@/lib/supabase/account-store";
+import { SupabaseAvailabilityStore } from "@/lib/supabase/availability-store";
 import { createClient } from "@/lib/supabase/server";
 
 /*
@@ -26,5 +27,6 @@ export async function getDomainContext(source: DomainContext["source"] = "ui"): 
     userId,
     source,
     accounts: userId ? new SupabaseAccountStore(supabase, userId) : undefined,
+    availability: userId ? new SupabaseAvailabilityStore(supabase, userId) : undefined,
   });
 }

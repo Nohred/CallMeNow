@@ -234,3 +234,37 @@ export function pickHighlight(days: HeatmapDay[], now: number | null): Highlight
   const longest = [...runs].sort((a, b) => b.end - b.start - (a.end - a.start))[0]!;
   return { ...longest, kind: "longest" };
 }
+
+// ─── One person's week on a chosen clock ─────────────────────────────────────
+
+export interface PersonCell {
+  hour: number;
+  start: number;
+  end: number;
+  /** What the person is doing for most of this hour on the display clock. */
+  status: PersonStatus | "skipped";
+  repeated: boolean;
+}
+
+export interface PersonDay {
+  date: LocalDate;
+  weekday: Weekday;
+  cells: PersonCell[];
+}
+
+/**
+ * Buckets one person's labeled UTC intervals into the hours of local days on
+ * the clock of `zone` (used to show the partner's week on the viewer's clock).
+ */
+export function buildPersonWeek(weekStart: LocalDate, zone: string, intervals: StatusInterval[], days = 7): PersonDay[] {
+  return Array.from({ length: days }, (_, d) => {
+    const date = addDays(weekStart, d);
+    const cells = Array.from({ length: 24 }, (_, hour): PersonCell => {
+      const start = localToInstant(date, hour * 60, zone);
+      const end = localToInstant(date, (hour + 1) * 60, zone);
+      if (end <= start) return { hour, start, end, status: "skipped", repeated: false };
+      return { hour, start, end, status: dominant(intervals, { start, end }), repeated: end - start > HOUR };
+    });
+    return { date, weekday: weekdayFromLuxon(DateTime.fromISO(date, { zone: "utc" }).weekday), cells };
+  });
+}

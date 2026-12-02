@@ -10,6 +10,9 @@ export const DOMAIN_ERROR_CODES = [
   "already_paired",
   "couple_full",
   "invite_invalid",
+  "not_paired",
+  "call_not_found",
+  "in_the_past",
   "invalid_input",
   "unexpected",
 ] as const;
@@ -23,6 +26,9 @@ const DEFAULT_MESSAGES: Record<DomainErrorCode, string> = {
   already_paired: "You are already part of a couple.",
   couple_full: "This couple already has two members.",
   invite_invalid: "This invite code is not valid. It may have been used or expired.",
+  not_paired: "Pair up with your partner first.",
+  call_not_found: "That call doesn’t exist any more. It may have been cancelled.",
+  in_the_past: "That time has already passed. Pick a time in the future.",
   invalid_input: "Some of the information is not valid.",
   unexpected: "Something went wrong. Please try again.",
 };

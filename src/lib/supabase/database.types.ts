@@ -145,7 +145,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "create_couple":
+            "clear_availability":
+{ Args: { "change_input": Json,"change_source": Database["public"]['Enums']["change_source"],"from_date": string,"scope": string,"to_date": string }; Returns: number
+                           },
+"create_couple":
 { Args: { "couple_name"?: string }; Returns: string
                            },
 "create_invite":
@@ -161,6 +164,9 @@ isOneToOne: false
                            },
 "redeem_invite":
 { Args: { "invite_code": string }; Returns: string
+                           },
+"replace_day_overrides":
+{ Args: { "change_input": Json,"change_source": Database["public"]['Enums']["change_source"],"day": string,"overrides": Json }; Returns: number
                            },
 "replace_weekly_rules":
 { Args: { "change_input": Json,"change_source": Database["public"]['Enums']["change_source"],"rules": Json }; Returns: number

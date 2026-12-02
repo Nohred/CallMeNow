@@ -35,7 +35,7 @@ export function PageShell({
     <>
       <header className="relative overflow-hidden bg-linear-to-b from-wave-1 to-wave-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className={inner}>
-          <div className="flex min-h-12 items-center justify-between gap-3">
+          <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <Link href={homeHref} prefetch={false} className="-ml-1 flex items-center gap-2.5 rounded-control p-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/40">
               <BrandMark size={32} />
               <span className="text-[1.0625rem] font-extrabold tracking-[-0.015em]">CallMeNow</span>

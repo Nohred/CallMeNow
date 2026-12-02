@@ -1,5 +1,7 @@
 import { DateTime } from "luxon";
 import type { AccountStore } from "./account/store";
+import type { AvailabilityStore } from "./availability/store";
+import type { CalendarStore, CallStore } from "./calls/store";
 import { DomainError } from "./errors";
 
 /**
@@ -17,6 +19,12 @@ export interface DomainContext {
   now: () => DateTime;
   /** Account and pairing storage for the signed-in user (absent when signed out). */
   accounts?: AccountStore;
+  /** Weekly rules and exceptions of the caller and their partner. */
+  availability?: AvailabilityStore;
+  /** The couple's calls. */
+  calls?: CallStore;
+  /** The caller's calendar subscription link. */
+  calendar?: CalendarStore;
 }
 
 export function createContext(overrides: Partial<DomainContext> = {}): DomainContext {
@@ -32,4 +40,22 @@ export function createContext(overrides: Partial<DomainContext> = {}): DomainCon
 export function requireAccounts(ctx: DomainContext): AccountStore {
   if (!ctx.userId || !ctx.accounts) throw new DomainError("not_signed_in");
   return ctx.accounts;
+}
+
+/** The availability store of a signed-in caller, or a not_signed_in error. */
+export function requireAvailability(ctx: DomainContext): AvailabilityStore {
+  if (!ctx.userId || !ctx.availability) throw new DomainError("not_signed_in");
+  return ctx.availability;
+}
+
+/** The call store of a signed-in caller, or a not_signed_in error. */
+export function requireCalls(ctx: DomainContext): CallStore {
+  if (!ctx.userId || !ctx.calls) throw new DomainError("not_signed_in");
+  return ctx.calls;
+}
+
+/** The calendar store of a signed-in caller, or a not_signed_in error. */
+export function requireCalendar(ctx: DomainContext): CalendarStore {
+  if (!ctx.userId || !ctx.calendar) throw new DomainError("not_signed_in");
+  return ctx.calendar;
 }

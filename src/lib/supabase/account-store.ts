@@ -104,7 +104,7 @@ function toPerson(row: { display_name: string; timezone: string }): PersonRecord
 }
 
 /** RPCs put a stable code in HINT; anything else is logged and reported generically. */
-function toDomainError(error: PostgrestError): DomainError {
+export function toDomainError(error: PostgrestError): DomainError {
   if (isDomainErrorCode(error.hint)) return new DomainError(error.hint, error.message);
   if (error.code === "23514") {
     return new DomainError("invalid_input", "That value is not allowed. Check the name and time zone.");
