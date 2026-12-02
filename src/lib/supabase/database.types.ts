@@ -67,14 +67,14 @@ export type Database = {
                   ]
                 },"call_requests": {
                   Row: {
-                    "call_id": string | null,"couple_id": string,"created_at": string,"duration_min": number,"id": string,"note": string | null,"recurrence": Database["public"]['Enums']["call_recurrence"],"requested_by": string,"responded_at": string | null,"starts_at": string,"status": Database["public"]['Enums']["call_request_status"],"time_zone": string
+                    "call_id": string | null,"couple_id": string,"created_at": string,"duration_min": number,"id": string,"note": string | null,"recurrence": Database["public"]['Enums']["call_recurrence"],"requested_by": string,"requested_to": string,"responded_at": string | null,"starts_at": string,"status": Database["public"]['Enums']["call_request_status"],"time_zone": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "call_id"?: string | null,"couple_id": string,"created_at"?: string,"duration_min": number,"id"?: string,"note"?: string | null,"recurrence"?: Database["public"]['Enums']["call_recurrence"],"requested_by": string,"responded_at"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["call_request_status"],"time_zone": string
+                    "call_id"?: string | null,"couple_id": string,"created_at"?: string,"duration_min": number,"id"?: string,"note"?: string | null,"recurrence"?: Database["public"]['Enums']["call_recurrence"],"requested_by": string,"requested_to": string,"responded_at"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["call_request_status"],"time_zone": string
                   }
                   Update: {
-                    "call_id"?: string | null,"couple_id"?: string,"created_at"?: string,"duration_min"?: number,"id"?: string,"note"?: string | null,"recurrence"?: Database["public"]['Enums']["call_recurrence"],"requested_by"?: string,"responded_at"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["call_request_status"],"time_zone"?: string
+                    "call_id"?: string | null,"couple_id"?: string,"created_at"?: string,"duration_min"?: number,"id"?: string,"note"?: string | null,"recurrence"?: Database["public"]['Enums']["call_recurrence"],"requested_by"?: string,"requested_to"?: string,"responded_at"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["call_request_status"],"time_zone"?: string
                   }
                   Relationships: [
                     {

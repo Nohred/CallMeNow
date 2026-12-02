@@ -117,6 +117,7 @@ export const requestCall = defineWriteFunction({
     };
     const now = ctx.now().toMillis();
     if (Date.parse(timing.startsAt) <= now) throw new DomainError("in_the_past");
+    if (Date.parse(timing.startsAt) > now + 366 * DAY) throw new DomainError("invalid_input", "Pick a time within the next year.");
     const warnings = (await insideSharedFreeTime(ctx, timing)) ? [] : (["outside_shared_free_time"] as const);
     const cleanNote = note ? note : null;
     const partner = people.partner.displayName;

@@ -3,7 +3,8 @@
 -- One partner asks the other for a call at a given time; the other accepts
 -- (which books the call) or declines. The app emails the partner, so
 -- request_call / respond_call_request return the recipient's email: only ever
--- the caller's own partner's address.
+-- the caller's own current partner's address (deliberate: it avoids the
+-- service-role key; partners can already see each other's names and zones).
 --
 -- All writes go through the RPCs below (security definer: they read
 -- auth.users for the email and insert calls on behalf of the requester).
@@ -15,7 +16,10 @@ create table public.call_requests (
   id uuid primary key default gen_random_uuid(),
   couple_id uuid not null references public.couples (id) on delete cascade,
   requested_by uuid not null references auth.users (id) on delete cascade,
-  starts_at timestamptz not null,
+  -- The partner who was asked. Pinned at request time, so if the couple ever
+  -- changes members, a new partner never sees or answers someone else's request.
+  requested_to uuid not null references auth.users (id) on delete cascade,
+  starts_at timestamptz not null check (isfinite(starts_at)),
   duration_min smallint not null check (duration_min in (15, 30, 45, 60)),
   recurrence public.call_recurrence not null default 'none',
   time_zone text not null check (private.is_valid_timezone(time_zone)),
@@ -33,9 +37,9 @@ alter table public.call_requests enable row level security;
 revoke all on public.call_requests from anon, authenticated;
 grant select on public.call_requests to authenticated;
 
-create policy "Members can read their couple's requests" on public.call_requests
+create policy "The asker and the asked can read a request" on public.call_requests
   for select to authenticated
-  using (couple_id = (select private.my_couple_id()));
+  using ((select auth.uid()) in (requested_by, requested_to));
 
 -- ─── request_call ────────────────────────────────────────────────────────────
 
@@ -70,6 +74,11 @@ begin
   if request_call.starts_at <= now() then
     raise exception 'That time has already passed.' using errcode = '22023', hint = 'in_the_past';
   end if;
+  if request_call.starts_at > now() + interval '1 year' then
+    raise exception 'Pick a time within the next year.' using errcode = '22023', hint = 'invalid_input';
+  end if;
+  -- One request at a time per user, so concurrent calls can't slip past the limits.
+  perform pg_advisory_xact_lock(hashtext('request_call:' || uid::text));
   if (select count(*) from public.call_requests r
       where r.requested_by = uid and r.status = 'pending' and r.starts_at > now()) >= 5
      or (select count(*) from public.call_requests r
@@ -78,8 +87,8 @@ begin
       using errcode = '54000', hint = 'too_many_requests';
   end if;
 
-  insert into public.call_requests (couple_id, requested_by, starts_at, duration_min, recurrence, time_zone, note)
-  values (couple, uid, request_call.starts_at, request_call.duration_min, request_call.recurrence,
+  insert into public.call_requests (couple_id, requested_by, requested_to, starts_at, duration_min, recurrence, time_zone, note)
+  values (couple, uid, partner_id, request_call.starts_at, request_call.duration_min, request_call.recurrence,
           request_call.time_zone, nullif(btrim(request_call.note), ''))
   returning id into new_id;
 
@@ -123,9 +132,9 @@ begin
   end if;
 
   select * into req from public.call_requests r
-  where r.id = request_id and r.couple_id = private.my_couple_id()
+  where r.id = request_id and r.requested_to = uid and r.couple_id = private.my_couple_id()
   for update;
-  if req.id is null or req.requested_by = uid then
+  if req.id is null then
     raise exception 'That request doesn''t exist any more.' using errcode = 'P0002', hint = 'request_not_found';
   end if;
   if req.status <> 'pending' or req.starts_at <= now() then

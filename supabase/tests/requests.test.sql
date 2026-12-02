@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(27);
+select plan(30);
 
 insert into private.allowed_emails (email) values
   ('ana@example.test'), ('ben@example.test'), ('cat@example.test');
@@ -58,6 +58,11 @@ select throws_ok(
   $$ select * from public.request_call(now() + interval '1 day', 20, 'none', 'UTC', null, 'ui', '{}') $$,
   '23514', null, 'only 15/30/45/60-minute requests'
 );
+select throws_ok(
+  $$ select * from public.request_call('infinity', 30, 'none', 'UTC', null, 'ui', '{}') $$,
+  '22023', null, 'requests more than a year ahead (or at infinity) are rejected'
+);
+select is((select requested_to::text from public.call_requests limit 1), '00000000-0000-0000-0000-00000000000b', 'a request records who was asked');
 select throws_ok(
   format('select * from public.respond_call_request(%L, %L, %L, %L)', split_part(current_setting('test.request'), '|', 1), 'accept', 'ui', '{}'),
   'P0002', null, 'Ana cannot accept her own request'
@@ -114,6 +119,19 @@ select throws_ok(
     (select id from public.call_requests where status = 'pending' limit 1), 'ui', '{}'),
   'P0002', null, 'Ben cannot cancel Ana''s request'
 );
+
+-- ─── A new member of the couple can't see or answer old requests ───────────
+
+reset role;
+insert into private.allowed_emails (email) values ('eve@example.test');
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000e', 'eve@example.test');
+-- Simulate Ben leaving and Eve joining (bypassing the 2-member trigger is not needed: Ben leaves first).
+update public.profiles set couple_id = null where id = '00000000-0000-0000-0000-00000000000b';
+update public.profiles set couple_id = '10000000-0000-0000-0000-000000000001' where id = '00000000-0000-0000-0000-00000000000e';
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000e","role":"authenticated"}', true);
+select is_empty($$ select 1 from public.call_requests $$, 'a new partner cannot read requests made to the old one');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}', true);
 
 -- ─── Ana cancels one ─────────────────────────────────────────────────────────
 
