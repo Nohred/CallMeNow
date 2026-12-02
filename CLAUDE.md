@@ -22,7 +22,7 @@ pnpm dev | pnpm test | pnpm lint | pnpm typecheck | pnpm e2e | pnpm db:start | p
 
 ## Decisions & deviations (phase 1)
 Changes from the original plan, so later phases don't re-litigate them.
-- **Repo:** remote is the existing public repo `Nohred/CallMeNow` (Apache-2.0, © 2026 Ulises Calderon). Phase 1 is committed locally but NOT pushed yet: SPEC.md asks for a private repo, so decide public vs. private first. Nothing secret is committed.
+- **Repo:** `Nohred/CallMeNow` is PUBLIC (Apache-2.0, © 2026 Ulises Calderon; decided in phase 2.5, SPEC.md updated). Secret scanning and push protection are on. Never commit secrets or real email addresses: `supabase/seed.sql` holds only local test emails; the real allowlist lives only in the hosted database.
 - **Invites store `code_hash`** (SHA-256 of the 128-bit code), not the plain `code` from SPEC.md, so a leaked row can't be redeemed. The code is shown once.
 - **Writes are locked down by column grants + RLS.** Creating couples, redeeming invites and changing `profiles.couple_id` are not allowed directly; phase 2 adds security-definer RPCs for them.
 - **Extra DB constraints:** no-overlap exclusion constraints on rules and overrides (mirrors the Zod check); `change_log` is append-only.
