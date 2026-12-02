@@ -2,9 +2,6 @@
 
 Dec 1, 2026 · @Ulises Calderon
 
-
-## Nombre: CallMeNow
-
 ## Resumen y objetivo
 
 Una web app privada (PWA), con interfaz en inglés, para dos personas: cada una pinta su semana tipo, la app muestra en la hora de cada quien los huecos donde los dos están libres, y la pareja aparta llamadas con recordatorio. A futuro, los horarios también se podrán ajustar hablando o escribiendo en lenguaje natural.
@@ -126,7 +123,7 @@ El riesgo principal no es un hacker sofisticado sino un error de configuración 
 - [ ] **Validación de entradas** con Zod en cliente y servidor (minutos 0–1440, zona IANA válida, notas con longitud máxima).
 - [ ] **Cabeceras de seguridad** en Next.js: Content-Security-Policy, `X-Frame-Options`, `Referrer-Policy`.
 - [ ] **Pruebas de RLS:** un test que intente leer datos de otra pareja con un tercer usuario y falle.
-- [ ] **Repositorio público** en GitHub (decidido en la fase 2.5: código abierto bajo Apache-2.0), con secret scanning y push protection activados; nunca se suben secretos ni correos reales. Autenticación en dos pasos en GitHub, Vercel y Supabase.
+- [ ] **Repositorio público** (decidido): nunca secretos ni correos reales en el código (seed.sql solo con correos de prueba), secret scanning y push protection activados en GitHub, y autenticación en dos pasos en GitHub, Vercel y Supabase.
 
 ### Privacidad
 
@@ -200,7 +197,7 @@ Flujo futuro: audio → voz a texto → modelo con herramientas → vista previa
 
 Cinco fases cortas; la app es usable al terminar la fase 3, y conviene que la usen dos semanas antes de la fase 5.
 
-1. **Base:** repo público en GitHub, Next.js + Tailwind + shadcn/ui, proyecto Supabase, capa de dominio con esquemas Zod, deploy en Vercel, CLAUDE.md.
+1. **Base:** repo privado, Next.js + Tailwind + shadcn/ui, proyecto Supabase, capa de dominio con esquemas Zod, deploy en Vercel, CLAUDE.md.
 2. **Cuentas y pareja:** login, perfil con zona horaria, invitación de un solo uso, RLS con sus pruebas.
 3. **Semana tipo + traslape:** cuadrícula para pintar, cálculo de huecos con pruebas de horario de verano, vista de 14 días en la hora de cada quien.
 4. **Llamadas:** apartar un hueco, repetir semanal, evento .ics con alarma y URL de suscripción. Ping diario para que Supabase no se pause.
@@ -210,8 +207,8 @@ Cinco fases cortas; la app es usable al terminar la fase 3, y conviene que la us
 ### Decisiones pendientes
 
 - [ ] ¿Bloques de 30 o de 60 minutos en la cuadrícula?
-- [ ] ¿Login con Google o con enlace mágico por correo?
-- [ ] ¿Dominio propio o basta el subdominio gratuito de Vercel?
+- [ ] Login decidido: código de 6 dígitos por correo, enviado con Resend como SMTP de Supabase.
+- [ ] Dominio decidido: la app en callmenow.nohred.com y los correos desde no-reply@mail.nohred.com (Resend), con DNS en Cloudflare.
 - [ ] ¿Qué otras funciones tenías en mente? Se acomodan en la lista de v2.
 
 Ya decidido: interfaz en inglés; sin metas de llamadas.
