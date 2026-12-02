@@ -43,8 +43,8 @@ export function SignInForm() {
   return (
     <div className="space-y-4">
       <p className="text-[0.9375rem] leading-relaxed">
-        We sent a 6-digit code to <strong className="font-semibold break-all">{email}</strong>. It works for 15
-        minutes.
+        If <strong className="font-semibold break-all">{email}</strong> can use CallMeNow, we sent it a 6-digit
+        code. It works for 15 minutes. Nothing arrived? Check the address and spam folder.
       </p>
       <form action={verifyAction} className="space-y-4" noValidate>
         <input type="hidden" name="email" value={email} />

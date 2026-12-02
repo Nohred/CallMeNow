@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { collectErrors, deleteUsers, expectNoHorizontalScroll, signIn } from "./helpers";
+import { clearMailbox, collectErrors, deleteUsers, expectNoHorizontalScroll, mailCount, signIn } from "./helpers";
 
 /*
  * Phase 2 end to end: closed sign-up, code sign-in, profile with time zone,
@@ -27,11 +27,21 @@ test("private pages need a session", async ({ page }) => {
   }
 });
 
-test("emails outside the allowlist cannot sign up", async ({ page }) => {
+test("emails outside the allowlist cannot sign up, and the form does not say so", async ({ page }) => {
+  const stranger = "stranger@e2e.test";
+  await clearMailbox(stranger);
   await page.goto("/sign-in");
-  await page.getByLabel("Email").fill("stranger@e2e.test");
+  await page.getByLabel("Email").fill(stranger);
   await page.getByRole("button", { name: "Send me a code" }).click();
-  await expect(page.getByText("This email can't sign in to CallMeNow.")).toBeVisible();
+  // Same answer as for an allowlisted email: no account enumeration.
+  await expect(page.getByText("we sent it a 6-digit code")).toBeVisible();
+  await page.getByLabel("Code").fill("123456");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("That code is wrong or has expired.")).toBeVisible();
+  // No email was sent and no account exists.
+  expect(await mailCount(stranger)).toBe(0);
+  await page.goto("/home");
+  await expect(page).toHaveURL(/\/sign-in$/);
 });
 
 test("two people sign in, pair up with a one-time code, and can delete their accounts", async ({ browser }) => {

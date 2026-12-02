@@ -45,10 +45,10 @@ export async function requestSignInCode(
       return { status: "error", message: "Too many codes requested. Wait a minute and try again." };
     }
     if (error.code === "signup_disabled" || /saving new user/i.test(error.message)) {
-      return {
-        status: "error",
-        fieldErrors: { email: "This email can't sign in to CallMeNow. Check it for typos." },
-      };
+      // Not on the allowlist. Answer exactly as if a code was sent, so the form
+      // never reveals which emails use CallMeNow. Logged server-side only.
+      console.warn("Sign-in code requested for an email that is not allowlisted.");
+      return { status: "success", data: { email: email.data } };
     }
     console.error("signInWithOtp failed:", error.code, error.status);
     return { status: "error", message: "We couldn't send a code right now. Please try again." };

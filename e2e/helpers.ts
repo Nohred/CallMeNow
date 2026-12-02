@@ -30,6 +30,11 @@ export async function clearMailbox(email: string) {
   await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`, { method: "DELETE" });
 }
 
+export async function mailCount(email: string): Promise<number> {
+  const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`);
+  return ((await res.json()) as { messages: unknown[] }).messages.length;
+}
+
 /** Waits for the newest sign-in email to `email` and returns its 6-digit code. */
 async function readCode(email: string): Promise<string> {
   let code: string | undefined;
@@ -55,7 +60,7 @@ export async function signIn(page: Page, email: string) {
   await page.goto("/sign-in");
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Send me a code" }).click();
-  await expect(page.getByText("We sent a 6-digit code to")).toBeVisible();
+  await expect(page.getByText("we sent it a 6-digit code")).toBeVisible();
   await page.getByLabel("Code").fill(await readCode(email));
   await page.getByRole("button", { name: "Sign in" }).click();
 }
